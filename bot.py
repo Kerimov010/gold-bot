@@ -78,16 +78,20 @@ def day_count(state, t):
     return d.get("n", 0) if d.get("d") == t.strftime("%Y-%m-%d") else 0
 
 
-def from_twelve():
+def from_twelve(end_date=None):
+    params = {
+        "symbol": "XAU/USD",
+        "interval": "5min",
+        "outputsize": 5000,
+        "timezone": "UTC",
+        "apikey": TD_KEY,
+    }
+    if end_date:
+        params["end_date"] = end_date
+
     r = requests.get(
         "https://api.twelvedata.com/time_series",
-        params={
-            "symbol": "XAU/USD",
-            "interval": "5min",
-            "outputsize": 5000,
-            "timezone": "UTC",
-            "apikey": TD_KEY,
-        },
+        params=params,
         timeout=20,
     )
     j = r.json()
@@ -1605,6 +1609,24 @@ def run_replay(days=10):
 
     g = globals()
     full, _, _ = get_m5()
+
+    chunks = int(os.environ.get("REPLAY_CHUNKS", "1"))
+    for _ in range(chunks - 1):
+        end = (full.index[0] - pd.Timedelta(minutes=1)).strftime("%Y-%m-%d %H:%M:%S")
+        time.sleep(8)
+        try:
+            older = from_twelve(end_date=end)
+        except Exception as e:
+            print("Tarix yüklənmədi:", e)
+            break
+        if older.empty:
+            break
+        full = pd.concat([older, full])
+        full = full[~full.index.duplicated()].sort_index()
+
+    if chunks > 1:
+        days = max(days, len(full) // 288)
+
     keep = {k: g[k] for k in ("send", "send_photo", "live_price", "get_m5", "make_chart_pro", "REPORT_EVERY_MIN")}
     real_send = keep["send"]
     state = {"next_id": 1, "open": [], "closed": [], "pending": [], "next_plan": 1}
@@ -1614,7 +1636,7 @@ def run_replay(days=10):
     g["send_photo"] = lambda b, c: None
     g["make_chart_pro"] = lambda *a, **k: None
     g["REPORT_EVERY_MIN"] = 10 ** 6
-    g["get_m5"] = lambda: (full.iloc[:cur["i"] + 1], cur["t"], "replay")
+    g["get_m5"] = lambda: (full.iloc[max(0, cur["i"] + 1 - 5000):cur["i"] + 1], cur["t"], "replay")
     g["live_price"] = lambda: float(full["close"].iloc[cur["i"]])
 
     start = max(len(full) - days * 288, 1600)
@@ -1645,12 +1667,23 @@ def run_replay(days=10):
     cnt = {k: sum(1 for r in state["closed"] if r["outcome"] == k) for k in ("TP2", "BE", "SL", "TIME")}
     pnl = sum(r["gross"] for r in state["closed"])
 
+    spread = float(os.environ.get("REPLAY_SPREAD", "0.4"))
+    net = pnl - spread * len(state["closed"])
+    wins = cnt["TP2"] + cnt["BE"]
+    sl_pct = 100.0 * cnt["SL"] / max(1, len(state["closed"]))
+
     lines = [
-        f"🔁 TƏKRAR TEST | profil {PROFILE} | {full.index[start].strftime('%d.%m')}-{full.index[-1].strftime('%d.%m')}",
+        f"🔁 TƏKRAR TEST | profil {PROFILE} | {full.index[start].strftime('%d.%m.%y')}-{full.index[-1].strftime('%d.%m.%y')}",
         f"Cəmi giriş: {len(rows)} ({len(rows) / n_days:.1f}/gün, {n_days} gün)",
-        f"TP2: {cnt['TP2']} | BE: {cnt['BE']} | SL: {cnt['SL']} | vaxt: {cnt['TIME']}",
-        f"Cəmi nəticə ≈ {pnl:+.1f}$ (0.01 lot, spreadsiz)",
+        f"TP2: {cnt['TP2']} | BE: {cnt['BE']} | SL: {cnt['SL']} ({sl_pct:.0f}%) | vaxt: {cnt['TIME']}",
+        f"Nəticə ≈ {pnl:+.1f}$ spreadsiz | {net:+.1f}$ spreadlə (≈{spread}$/giriş, fərziyyə)",
     ]
+
+    ordered = sorted(state["closed"], key=lambda r: r["ts"])
+    if len(ordered) >= 6:
+        h = len(ordered) // 2
+        a1, a2 = sum(r["gross"] for r in ordered[:h]), sum(r["gross"] for r in ordered[h:])
+        lines.append(f"İlk yarı: {a1:+.1f}$ ({h}) | ikinci yarı: {a2:+.1f}$ ({len(ordered) - h})")
 
     for side in ("BUY", "SELL"):
         sub = [r for r in state["closed"] if r["side"] == side]
