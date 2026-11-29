@@ -6,7 +6,7 @@ on:
 jobs:
   replay:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -19,5 +19,5 @@ jobs:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           REPLAY: "1"
-          REPLAY_DAYS: "10"
+          REPLAY_CHUNKS: "4"
         run: python bot.py
