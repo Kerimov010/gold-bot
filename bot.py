@@ -830,9 +830,15 @@ def cluster_levels(pts, gap=CLUSTER):
 
     def flush(g):
         if g:
+            best = {}
+            for x in g:
+                best[x[3]] = max(best.get(x[3], 0), x[1])
+
             out.append({
                 "price": sum(x[0] for x in g) / len(g),
                 "weight": sum(x[1] for x in g),
+                # nümayiş üçün məhdud güc: hər timeframe bir dəfə sayılır (+ ən çox 3 əlavə toxunuş)
+                "strength": sum(best.values()) + min(len(g) - 1, 3),
                 "n": len(g),
                 "last_ts": max(x[4] for x in g),
             })
@@ -900,12 +906,12 @@ def level_touches(df, price, since):
 
 def zone_map(price, levels, score):
     # Cassandra tipli xəritə: qərar nöqtəsi + bias + biasın istiqamətində zonalar
-    cands = [l for l in levels if l["weight"] >= 4 and abs(l["price"] - price) <= 30]
+    cands = [l for l in levels if l["strength"] >= 5 and abs(l["price"] - price) <= 30]
 
     if not cands:
         return {"bias": "NEUTRAL", "qn": None, "zones": [], "counter": [], "nearest": None}
 
-    qn = max(cands, key=lambda l: (l["weight"], -abs(l["price"] - price)))
+    qn = max(cands, key=lambda l: (l["strength"], -abs(l["price"] - price)))
     q = qn["price"]
 
     if price > q + 2 and score >= 1:
@@ -992,7 +998,7 @@ def trend_line(ana):
 def fmt_levels(lst, n=3):
     if not lst:
         return "yoxdur"
-    return ", ".join(f"{l['price']:.1f}(×{l['weight']})" for l in lst[:n])
+    return ", ".join(f"{l['price']:.1f}(×{l['strength']})" for l in lst[:n])
 
 
 def ana_summary(ana):
@@ -1005,7 +1011,7 @@ def ana_summary(ana):
 
 def zone_line(l):
     tag = "🆕 fresh" if l.get("fresh") else f"{l.get('touches', 0)} toxunuş"
-    return f"• {l['price']:.1f} (×{l['weight']}) {tag}"
+    return f"• {l['price']:.1f} (×{l['strength']}) {tag}"
 
 
 def make_report(ana, t):
@@ -1020,7 +1026,7 @@ def make_report(ana, t):
     txt += f"Qiymət: {ana['price']:.2f}"
 
     if z["qn"]:
-        txt += f" | Qərar nöqtəsi: {z['qn']['price']:.1f} (×{z['qn']['weight']})"
+        txt += f" | Qərar nöqtəsi: {z['qn']['price']:.1f} (×{z['qn']['strength']})"
 
     txt += f"\nTrend: {trend_line(ana)} ({ana['score']:+d}/{ana['total']})\n\n"
 
@@ -1043,6 +1049,12 @@ def make_report(ana, t):
         )
     else:
         txt += "Biasın istiqamətində yaxın zona yoxdur.\n"
+
+    tr = ana["trends"]
+    if (z["bias"] == "BUY" and tr["M5"] == "SELL" and tr["M15"] == "SELL") or (
+        z["bias"] == "SELL" and tr["M5"] == "BUY" and tr["M15"] == "BUY"
+    ):
+        txt += "⚠️ M5 və M15 biasın əksinədir: geri çəkilmə mərhələsidir, təsdiq şamı olmadan girmə.\n"
 
     if z["counter"]:
         txt += "⛔ Bias tərsi (girmə): " + ", ".join(f"{l['price']:.1f}" for l in z["counter"]) + "\n"
@@ -1204,15 +1216,15 @@ def make_chart_pro(df, ana, side=None, entry=None, zone=None, title="", count=12
     for l in ana["res"][:5]:
         if lo <= l["price"] <= hi:
             ax.hlines(l["price"], 0, n - 1, colors="#ff7b72", linestyles="--",
-                      linewidth=0.7 + 0.2 * min(l["weight"], 8), alpha=0.85)
-            ax.text(0.5, l["price"], "R " + format(l["price"], ".1f") + " ×" + str(l["weight"]) + (" ★" if l.get("fresh") else ""),
+                      linewidth=0.7 + 0.2 * min(l["strength"], 8), alpha=0.85)
+            ax.text(0.5, l["price"], "R " + format(l["price"], ".1f") + " ×" + str(l["strength"]) + (" ★" if l.get("fresh") else ""),
                     color="#ff7b72", va="bottom", fontsize=7.5, bbox=lbl)
 
     for l in ana["sup"][:5]:
         if lo <= l["price"] <= hi:
             ax.hlines(l["price"], 0, n - 1, colors="#3fb950", linestyles="--",
-                      linewidth=0.7 + 0.2 * min(l["weight"], 8), alpha=0.85)
-            ax.text(0.5, l["price"], "S " + format(l["price"], ".1f") + " ×" + str(l["weight"]) + (" ★" if l.get("fresh") else ""),
+                      linewidth=0.7 + 0.2 * min(l["strength"], 8), alpha=0.85)
+            ax.text(0.5, l["price"], "S " + format(l["price"], ".1f") + " ×" + str(l["strength"]) + (" ★" if l.get("fresh") else ""),
                     color="#3fb950", va="top", fontsize=7.5, bbox=lbl)
 
     for key, arrow in (("liq_above", "↑"), ("liq_below", "↓")):
@@ -1611,16 +1623,19 @@ def run_replay(days=10):
     full, _, _ = get_m5()
 
     chunks = int(os.environ.get("REPLAY_CHUNKS", "1"))
+    got, hist_err = 1, None
     for _ in range(chunks - 1):
         end = (full.index[0] - pd.Timedelta(minutes=1)).strftime("%Y-%m-%d %H:%M:%S")
         time.sleep(8)
         try:
             older = from_twelve(end_date=end)
         except Exception as e:
+            hist_err = repr(e)[:150]
             print("Tarix yüklənmədi:", e)
             break
         if older.empty:
             break
+        got += 1
         full = pd.concat([older, full])
         full = full[~full.index.duplicated()].sort_index()
 
@@ -1631,6 +1646,7 @@ def run_replay(days=10):
     real_send = keep["send"]
     state = {"next_id": 1, "open": [], "closed": [], "pending": [], "next_plan": 1}
     cur = {"i": 0, "t": None}
+    errs = {"n": 0, "first": None}
 
     g["send"] = lambda x: None
     g["send_photo"] = lambda b, c: None
@@ -1649,7 +1665,11 @@ def run_replay(days=10):
                 try:
                     _run(state)
                 except Exception as e:
-                    print("xəta", e)
+                    errs["n"] += 1
+                    if errs["first"] is None:
+                        import traceback
+                        fr = traceback.extract_tb(e.__traceback__)[-1]
+                        errs["first"] = f"{repr(e)[:120]} ({fr.name}:{fr.lineno})"
 
             cur["i"] = len(full) - 1
             process_open(full.iloc[-1500:], state)
@@ -1678,6 +1698,14 @@ def run_replay(days=10):
         f"TP2: {cnt['TP2']} | BE: {cnt['BE']} | SL: {cnt['SL']} ({sl_pct:.0f}%) | vaxt: {cnt['TIME']}",
         f"Nəticə ≈ {pnl:+.1f}$ spreadsiz | {net:+.1f}$ spreadlə (≈{spread}$/giriş, fərziyyə)",
     ]
+
+    lines.append(
+        f"Məlumat: {len(full)} şam ({got}/{chunks} hissə), addım: {len(full) - start}, xəta: {errs['n']}"
+    )
+    if hist_err:
+        lines.append(f"Tarix xətası: {hist_err}")
+    if errs["first"]:
+        lines.append(f"İlk xəta: {errs['first']}")
 
     ordered = sorted(state["closed"], key=lambda r: r["ts"])
     if len(ordered) >= 6:
