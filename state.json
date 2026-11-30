@@ -171,7 +171,7 @@
    "side": "SELL",
    "entry": 3629.8,
    "inval": 3634.8,
-   "touch_notified": false
+   "touch_notified": true
   }
  ],
  "next_plan": 4,
