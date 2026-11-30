@@ -28,6 +28,7 @@ PLAN_MIN_GAP = 2.0         # qiymət EMA20-dən ən azı bu qədər uzaq olmalı
 PLAN_MAX_DIST = 12.0       # ...amma bundan çox uzaq olmamalıdır
 PLAN_ALERT_WINDOW = 3      # giriş toxunuşu bu qədər şamdan köhnədirsə bildiriş verilmir
 PLAN_COOLDOWN_MIN = 60
+PLAN_MIN_INVAL = 5.0       # YENİ: ləğv səviyyəsi giriş zonasından ən azı bu qədər uzaq olmalıdır
 PLAN_MIN_SCORE = 2         # YENİ: bütün timeframe-lərin çəkili səsi (BUY ≥ +2, SELL ≤ -2)
 REPORT_EVERY_MIN = 240     # YENİ: bazar analizi hesabatı 4 saatdan bir
 CONFIRM_BUY = True  # YENİ: BUY siqnalı bir şam gec, təsdiqdən sonra göndərilir
@@ -1164,7 +1165,9 @@ def make_plan(df, ana):
         if not ok:
             continue
 
-        inval = e50 - 1.0 if side == "BUY" else e50 + 1.0
+        # EMA20 ilə EMA50 bir-birinə yaxındırsa ləğv səviyyəsi girişin dibində qalırdı
+        dist = max(abs(e20 - e50) + 1.0, PLAN_MIN_INVAL)
+        inval = e20 - dist if side == "BUY" else e20 + dist
         return {"side": side, "entry": round(e20, 2), "inval": round(inval, 2)}
 
     return None
@@ -1392,7 +1395,17 @@ def maybe_create_plan(df, state, t, ana):
     print(f"Plan yaradıldı: {side} @ {entry:.2f}")
 
 
-def process_pending(df, state, ana):
+def lag_text(candle_start):
+    # şam bağlandıqdan bildirişə qədər neçə dəqiqə keçdi
+    try:
+        now = pd.Timestamp.now(tz="UTC").tz_localize(None)
+        m = (now - (pd.Timestamp(candle_start) + pd.Timedelta(minutes=5))).total_seconds() / 60
+        return f"bildiriş gecikməsi ≈ {max(m, 0):.0f} dəq"
+    except Exception:
+        return ""
+
+
+def process_pending(df, state, ana, allow_entry=True):
     still = []
 
     for p in state["pending"]:
@@ -1411,7 +1424,15 @@ def process_pending(df, state, ana):
                 else (after["close"] > inval).any()
             )
             if broken:
-                send(f"❌ Plan {tag} ləğv oldu: trend pozuldu. Girmə.")
+                brk = (
+                    after.index[after["close"] < inval][0]
+                    if side == "BUY"
+                    else after.index[after["close"] > inval][0]
+                )
+                send(
+                    f"❌ Plan {tag} ləğv oldu: M5 şam {brk.strftime('%H:%M')} UTC-də "
+                    f"{inval:.2f} səviyyəsini keçib bağlandı ({lag_text(brk)}). Girmə."
+                )
                 continue
 
         # 2) toxunuş
@@ -1447,8 +1468,8 @@ def process_pending(df, state, ana):
 
             if not p.get("touch_notified"):
                 send(
-                    f"📍 Plan {tag}: qiymət giriş zonasına ({entry:.2f}) çatdı. "
-                    f"Təsdiq şamı gözlənilir, hələ girmə."
+                    f"📍 Plan {tag}: qiymət {tt.strftime('%H:%M')} UTC-də giriş zonasına "
+                    f"({entry:.2f}) çatdı ({lag_text(tt)}). Təsdiq şamı gözlənilir, hələ girmə."
                 )
                 p["touch_notified"] = True
 
@@ -1464,6 +1485,10 @@ def process_pending(df, state, ana):
 
         if ana is None:
             still.append(p)
+            continue
+
+        if not allow_entry:
+            send(f"⚠️ Plan {tag}: təsdiq xəbər və ya qeyri-işlək seans vaxtına düşdü. Girmə.")
             continue
 
         ccl = float(conf["close"].iloc[0])
@@ -1507,7 +1532,7 @@ def process_pending(df, state, ana):
         word = "yuxarı" if side == "BUY" else "aşağı"
         confirm_text = (
             f"toxunuş {tt.strftime('%H:%M')}, {col} şam {cc.strftime('%H:%M')} UTC "
-            f"giriş zonasından {word} bağlandı"
+            f"giriş zonasından {word} bağlandı ({lag_text(cc)})"
         )
 
         emit_entry(df, state, ana, side, live, entry, f"PLAN {side}", cc, confirm_text, plan_id=p["pid"])
@@ -1532,25 +1557,29 @@ def _run(state):
         print("Bazar bağlıdır.")
         return
 
-    if closed_ago > FRESH_MINUTES:
-        print("Şam köhnədir.")
-        return
-
-    if news_block(t + pd.Timedelta(minutes=5)):
-        print("Xəbər vaxtıdır.")
-        return
-
-    if in_blackout(t):
-        print("Qeyri-işlək seans (Asiya).")
-        return
-
     try:
         ana = analyze(full)
     except Exception as e:
         print("Analiz xətası:", e)
         ana = None
 
-    process_pending(df, state, ana)
+    news = news_block(t + pd.Timedelta(minutes=5))
+    quiet = in_blackout(t)
+
+    # ləğv və giriş bildirişləri gec işləyən run-da da itmir (yeni siqnal yoxlamasından əvvəl)
+    process_pending(df, state, ana, allow_entry=not (news or quiet))
+
+    if closed_ago > FRESH_MINUTES:
+        print("Şam köhnədir (yeni siqnal axtarılmır).")
+        return
+
+    if news:
+        print("Xəbər vaxtıdır.")
+        return
+
+    if quiet:
+        print("Qeyri-işlək seans (Asiya).")
+        return
 
     if ana:
         maybe_report(state, t, ana, df)
