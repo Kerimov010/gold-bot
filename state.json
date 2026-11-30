@@ -164,16 +164,7 @@
  "bias_pend": {},
  "news_notified": [],
  "last_news_warn": "",
- "pending": [
-  {
-   "pid": 1,
-   "ts": "2026-11-30 04:50:00",
-   "side": "BUY",
-   "entry": 3670.44,
-   "inval": 3669.39,
-   "touch_notified": false
-  }
- ],
+ "pending": [],
  "next_plan": 2,
  "last_report": "2026-11-30 04:00:00",
  "last_plan_ts": "2026-11-30 04:50:00"
