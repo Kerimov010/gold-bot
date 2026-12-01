@@ -166,9 +166,9 @@
  "last_news_warn": "",
  "pending": [],
  "next_plan": 5,
- "last_report": "2026-12-01 17:45:00",
+ "last_report": "2026-12-01 18:15:00",
  "last_plan_ts": "2026-12-01 15:55:00",
- "last_chart": "2026-12-01 14:15:00",
+ "last_chart": "2026-12-01 18:15:00",
  "sent": [
   {
    "ts": "2026-12-01 14:20:41",
@@ -219,6 +219,11 @@
    "ts": "2026-12-01 18:05:35",
    "kind": "text",
    "text": "⛔ GİRMƏ | #P4: vaxt bitdi, qiymət zonaya gəlmədi."
+  },
+  {
+   "ts": "2026-12-01 18:20:40",
+   "kind": "photo",
+   "text": "📊 GOLD 18:15 UTC | 3599.72\nBias: SELL | M5↓ M15↓ H1↓ H4↑\n👉 İzlə: SELL fürsəti, ən yaxın zona 3601.9.\nQərar nöqtəsi 3607.8 | Müqavimət 3601.9(×5), 3607.8(×12) | Dəstək 3596.2(×5), 3590.5(×2)"
   }
  ]
 }
