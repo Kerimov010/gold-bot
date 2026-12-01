@@ -154,7 +154,7 @@
    "closed_at": "2026-11-27"
   }
  ],
- "last_daily": "2026-11-30",
+ "last_daily": "2026-12-01",
  "last_weekly": "",
  "last_status": "2026-11-24 13:55:00",
  "bias": {
@@ -239,6 +239,11 @@
    "ts": "2026-12-01 19:50:36",
    "kind": "text",
    "text": "📊 GOLD 19:45 UTC | 3612.68\nBias: NEYTRAL | M5↓ M15↓ H1↓ H4↑\n👉 Girmə: bias aydın deyil.\nQərar nöqtəsi 3607.8 | Müqavimət 3619.3(×6), 3625.1(×4) | Dəstək 3607.8(×12), 3601.9(×5)"
+  },
+  {
+   "ts": "2026-12-01 20:05:41",
+   "kind": "text",
+   "text": "📅 GÜNLÜK HESABAT | 2026-12-01\nBu gün bağlanan siqnal yoxdur.\n\nSon 30 gün:\nBUY: 8 giriş | uğurlu 25% | SL 6 | nəticə -39.5$\nSELL: 7 giriş | uğurlu 57% | SL 3 | nəticə +9.5$\nDaha yaxşı istiqamət: SELL (giriş başına BUY -4.9$, SELL +1.4$)\nKeyfiyyət: giriş başına ≈ -2.0$ | SL 60%\n⚠️ Son 30 gündə nəticə zəifdir: real girmə, qaydaları yenidən yoxla.\n(spreadsiz, 0.01 lot). Maliyyə məsləhəti deyil."
   }
  ]
 }
