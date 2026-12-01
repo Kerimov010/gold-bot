@@ -164,10 +164,19 @@
  "bias_pend": {},
  "news_notified": [],
  "last_news_warn": "",
- "pending": [],
- "next_plan": 5,
+ "pending": [
+  {
+   "pid": 5,
+   "ts": "2026-12-01 21:10:00",
+   "side": "SELL",
+   "entry": 3613.4,
+   "inval": 3618.4,
+   "touch_notified": false
+  }
+ ],
+ "next_plan": 6,
  "last_report": "2026-12-01 20:45:00",
- "last_plan_ts": "2026-12-01 15:55:00",
+ "last_plan_ts": "2026-12-01 21:10:00",
  "last_chart": "2026-12-01 18:15:00",
  "sent": [
   {
@@ -254,6 +263,11 @@
    "ts": "2026-12-01 20:50:36",
    "kind": "text",
    "text": "📊 GOLD 20:45 UTC | 3618.81\nBias: NEYTRAL | M5↑ M15↓ H1↓ H4↑\n👉 Girmə: bias aydın deyil.\nQərar nöqtəsi 3607.8 | Müqavimət 3625.1(×4), 3630.6(×5) | Dəstək 3613.0(×3), 3607.8(×12)"
+  },
+  {
+   "ts": "2026-12-01 21:15:39",
+   "kind": "photo",
+   "text": "📋 HAZIRLIQ #P5 | GOLD — SELL\n⏳ Hələ girmə: qiymət 3613.40-ə çıxıb qırmızı şamla bağlananda \"GİR\" yazacam.\nHazırkı: 3607.66 | Ləğv: 3618.40 keçilərsə\nSL 3622.10 | TP1 3606.60 | TP2 3598.90\nBal: Orta (6/10) | Plan 2 saat qüvvədədir."
   }
  ]
 }
