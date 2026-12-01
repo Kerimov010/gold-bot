@@ -166,7 +166,7 @@
  "last_news_warn": "",
  "pending": [],
  "next_plan": 5,
- "last_report": "2026-12-01 18:45:00",
+ "last_report": "2026-12-01 19:15:00",
  "last_plan_ts": "2026-12-01 15:55:00",
  "last_chart": "2026-12-01 18:15:00",
  "sent": [
@@ -229,6 +229,11 @@
    "ts": "2026-12-01 18:50:39",
    "kind": "text",
    "text": "📊 GOLD 18:45 UTC | 3609.65\nBias: NEYTRAL | M5↓ M15↓ H1↓ H4↑\n👉 Girmə: bias aydın deyil.\nQərar nöqtəsi 3607.8 | Müqavimət 3613.0(×3), 3619.3(×6) | Dəstək 3607.8(×12), 3601.9(×5)"
+  },
+  {
+   "ts": "2026-12-01 19:20:37",
+   "kind": "text",
+   "text": "📊 GOLD 19:15 UTC | 3610.43\nBias: NEYTRAL | M5↓ M15↓ H1↓ H4↑\n👉 Girmə: bias aydın deyil.\nQərar nöqtəsi 3607.8 | Müqavimət 3613.0(×3), 3619.3(×6) | Dəstək 3607.8(×12), 3601.9(×5)"
   }
  ]
 }
