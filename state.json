@@ -164,16 +164,7 @@
  "bias_pend": {},
  "news_notified": [],
  "last_news_warn": "",
- "pending": [
-  {
-   "pid": 4,
-   "ts": "2026-12-01 15:55:00",
-   "side": "SELL",
-   "entry": 3622.69,
-   "inval": 3637.34,
-   "touch_notified": false
-  }
- ],
+ "pending": [],
  "next_plan": 5,
  "last_report": "2026-12-01 17:45:00",
  "last_plan_ts": "2026-12-01 15:55:00",
@@ -223,6 +214,11 @@
    "ts": "2026-12-01 17:50:40",
    "kind": "text",
    "text": "📊 GOLD 17:45 UTC | 3604.12\nBias: SELL | M5↓ M15↓ H1↓ H4↑\n👉 Plan #P4 SELL: 3622.69 zonası gözlənilir.\nQərar nöqtəsi 3607.8 | Müqavimət 3607.8(×12), 3612.7(×2) | Dəstək 3601.9(×5), 3596.2(×5)"
+  },
+  {
+   "ts": "2026-12-01 18:05:35",
+   "kind": "text",
+   "text": "⛔ GİRMƏ | #P4: vaxt bitdi, qiymət zonaya gəlmədi."
   }
  ]
 }
