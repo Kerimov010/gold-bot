@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import shutil
 import time
 import requests
 import pandas as pd
@@ -36,7 +37,8 @@ ZONE_REPEAT_HOURS = 4       # ...və bu müddət ərzində təkrar siqnal verilm
 DAILY_REPORT_HOUR = 20      # UTC: gündəlik hesabat bu saatdan sonra bir dəfə göndərilir
 PLAN_MIN_INVAL = 5.0       # YENİ: ləğv səviyyəsi giriş zonasından ən azı bu qədər uzaq olmalıdır
 PLAN_MIN_SCORE = 2         # YENİ: bütün timeframe-lərin çəkili səsi (BUY ≥ +2, SELL ≤ -2)
-REPORT_EVERY_MIN = 240     # YENİ: bazar analizi hesabatı 4 saatdan bir
+REPORT_EVERY_MIN = 30      # qısa hesabat 30 dəqiqədən bir
+REPORT_CHART_EVERY_MIN = 240   # şəkilli tam xəritə 4 saatdan bir
 CONFIRM_BUY = os.environ.get("CONFIRM_BUY", "0") == "1"  # BUY/SELL eyni qaydada: əlavə gecikmə yoxdur
 MAX_PRICE_DRIFT = 1.5  # YENİ: canlı qiymət girişdən bu qədər uzaqlaşıbsa siqnal göndərilmir
 
@@ -63,21 +65,45 @@ STATE_FILE = os.environ.get("STATE_FILE", "state.json")
 MAX_HOLD = 72
 
 
-# ---------------- YENİ: PROFİL (siqnal tezliyi) ----------------
-# NORMAL: gündə təxminən 2-4 siqnal hədəfi (filtrlər yüngülləşdirilib)
-# STRICT: az siqnal, sərt filtrlər (PROFILE=STRICT ilə işə salınır)
+# ---------------- REJİMLƏR: FAST / NORMAL / STRICT ----------------
+# FAST   : daha çevik giriş (momentum setup açıqdır), keyfiyyət filtri qorunur
+# NORMAL : balanslı
+# STRICT : yalnız güclü təsdiqli siqnallar
 PROFILE = os.environ.get("PROFILE", "NORMAL").upper()
-MAX_SIGNALS_PER_DAY = 4   # artıq giriş bir UTC günündə bu qədərdən çox göndərilmir
-PLAN_NEED_H1 = True
+if PROFILE not in ("FAST", "NORMAL", "STRICT"):
+    PROFILE = "NORMAL"
 
-if PROFILE == "NORMAL":
-    PLAN_MIN_SCORE = 1
-    PLAN_MIN_GAP = 1.0
-    PLAN_MAX_DIST = 15.0
-    BUY_MAX_DROP = 30.0
-    PLAN_COOLDOWN_MIN = 30
-    PLAN_NEED_H1 = False
-    NO_TRADE_UTC = ["22:00-23:59", "00:00-03:59"]
+_MODES = {
+    "FAST": dict(
+        MIN_SCORE=6, MAX_SIGNALS_PER_DAY=8, PLAN_COOLDOWN_MIN=20, PLAN_MIN_SCORE=1,
+        PLAN_MIN_GAP=1.0, PLAN_MAX_DIST=15.0, BUY_MAX_DROP=30.0, PLAN_NEED_H1=False,
+        H1_HARD=False, MOMENTUM_SETUP=True, EXT_ZONE_MULT=1.0, FRESH_ENTRY_MIN=6.0,
+        PAUSE_AFTER_SL=3, PAUSE_MIN=60, DAILY_MAX_LOSS=40.0,
+        NO_TRADE_UTC=["22:00-23:59", "00:00-02:59"],
+    ),
+    "NORMAL": dict(
+        MIN_SCORE=5, MAX_SIGNALS_PER_DAY=6, PLAN_COOLDOWN_MIN=30, PLAN_MIN_SCORE=1,
+        PLAN_MIN_GAP=1.0, PLAN_MAX_DIST=15.0, BUY_MAX_DROP=30.0, PLAN_NEED_H1=False,
+        H1_HARD=False, MOMENTUM_SETUP=False, EXT_ZONE_MULT=0.8, FRESH_ENTRY_MIN=7.0,
+        PAUSE_AFTER_SL=2, PAUSE_MIN=90, DAILY_MAX_LOSS=30.0,
+        NO_TRADE_UTC=["22:00-23:59", "00:00-03:59"],
+    ),
+    "STRICT": dict(
+        MIN_SCORE=7, MAX_SIGNALS_PER_DAY=4, PLAN_COOLDOWN_MIN=60, PLAN_MIN_SCORE=2,
+        PLAN_MIN_GAP=2.0, PLAN_MAX_DIST=12.0, BUY_MAX_DROP=20.0, PLAN_NEED_H1=True,
+        H1_HARD=True, MOMENTUM_SETUP=False, EXT_ZONE_MULT=0.6, FRESH_ENTRY_MIN=5.0,
+        PAUSE_AFTER_SL=2, PAUSE_MIN=120, DAILY_MAX_LOSS=20.0,
+        NO_TRADE_UTC=["22:00-23:59", "00:00-06:59"],
+    ),
+}
+globals().update(_MODES[PROFILE])
+
+if os.environ.get("MIN_SCORE"):
+    MIN_SCORE = int(os.environ["MIN_SCORE"])
+
+FRESH_MINUTES = FRESH_ENTRY_MIN      # yeni giriş üçün məlumat bu qədər dəqiqədən köhnə olmamalıdır
+SPREAD_EST = float(os.environ.get("SPREAD_EST", "0.4"))   # fərziyyə: bot real spreadi ölçə bilmir
+PLAN_RUNAWAY_MULT = 2.0     # qiymət zonadan SL məsafəsinin bu qədər qatı uzaqlaşsa plan ləğv olur
 
 
 def day_count(state, t):
@@ -272,6 +298,33 @@ def pullback_buy(df):
     return None
 
 
+def momentum_setup(df, side):
+    # tez impuls: son 1 saatın zirvəsini/dibini güclü şamla qırmaq (yalnız FAST rejimi)
+    a5 = atr5(df)
+    c = df.iloc[-1]
+    prev = df.iloc[-13:-1]
+    body = abs(c.close - c.open)
+    rng = max(float(c.high - c.low), 0.01)
+    r = rsi14(df)
+
+    if side == "BUY":
+        lvl = float(prev["high"].max())
+        if (
+            c.close > lvl and c.close > c.open and body >= 0.5 * a5
+            and (c.close - c.low) / rng >= 0.7 and 52 <= r <= 78
+        ):
+            return ("BUY", c.close, lvl, "MOM BUY")
+    else:
+        lvl = float(prev["low"].min())
+        if (
+            c.close < lvl and c.close < c.open and body >= 0.5 * a5
+            and (c.high - c.close) / rng >= 0.7 and 22 <= r <= 48
+        ):
+            return ("SELL", c.close, lvl, "MOM SELL")
+
+    return None
+
+
 def pullback_sell(df):
     # pullback_buy-ın güzgü əksi
     if bias_closed(df, 60) != "SELL":
@@ -306,6 +359,10 @@ def check_raw(df):
         pb = pullback_buy(df)
         if pb:
             return pb
+        if MOMENTUM_SETUP:
+            mb = momentum_setup(df, "BUY")
+            if mb:
+                return mb
 
     if bias == "SELL" and not sell_ok(df):
         return None
@@ -314,6 +371,10 @@ def check_raw(df):
         ps = pullback_sell(df)
         if ps:
             return ps
+        if MOMENTUM_SETUP:
+            ms = momentum_setup(df, "SELL")
+            if ms:
+                return ms
 
     last3 = df.iloc[-3:]
     c = df.iloc[-1]
@@ -504,6 +565,20 @@ def news_block(ts):
     return None
 
 
+_SENT = []   # bu run-da Telegram-a göndərilənlər (state.json-da tarixçə kimi saxlanılır)
+
+
+def _log_sent(kind, text):
+    try:
+        _SENT.append({
+            "ts": pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S"),
+            "kind": kind,
+            "text": str(text)[:600],
+        })
+    except Exception:
+        pass
+
+
 def _retry(fn, tries=3):
     last = None
 
@@ -529,6 +604,8 @@ def send(text):
         if not r.ok:
             raise RuntimeError("sendMessage: " + r.text[:200])
 
+        _log_sent("text", text)
+
     _retry(go)
 
 
@@ -550,6 +627,8 @@ def send_photo(buf, caption):
 
         if not r.ok:
             raise RuntimeError("sendPhoto: " + r.text[:200])
+
+        _log_sent("photo", caption)
 
     _retry(go)
 
@@ -667,10 +746,20 @@ def make_chart(df, side, entry, zone, label):
 
 
 def load_state():
-    try:
-        with open(STATE_FILE, encoding="utf-8") as f:
-            s = json.load(f)
-    except FileNotFoundError:
+    s = None
+
+    for path in (STATE_FILE, STATE_FILE + ".bak"):
+        try:
+            with open(path, encoding="utf-8") as f:
+                s = json.load(f)
+            break
+        except FileNotFoundError:
+            continue
+        except Exception as e:
+            print("state oxunmadı:", path, repr(e)[:120])
+            continue
+
+    if s is None:
         s = {}
 
     s.setdefault("next_id", 1)
@@ -689,6 +778,12 @@ def save_state(s):
 
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(s, f, ensure_ascii=False, indent=1)
+
+    if os.path.exists(STATE_FILE):
+        try:
+            shutil.copyfile(STATE_FILE, STATE_FILE + ".bak")
+        except Exception:
+            pass
 
     os.replace(tmp, STATE_FILE)
 
@@ -782,13 +877,13 @@ def process_open(df, state):
     for s in state["open"]:
         done, tp1, pnl, out = resolve(df, s)
 
-        head = f"Siqnal #{s['id']} ({s['side']}, {s['label']})"
+        head = f"#{s['id']} {s['side']}"
 
         if not done:
             if tp1 and not s.get("tp1_notified"):
                 send(
                     f"🎯 {head}: TP1 vuruldu. Yarısını bağla, SL-i girişə "
-                    f"({float(s.get('entry', 0.0)):.2f}) çək: artıq zərər yoxdur (spread xaric)."
+                    f"({float(s.get('entry', 0.0)):.2f}) çək."
                 )
 
                 s["tp1_notified"] = True
@@ -797,29 +892,18 @@ def process_open(df, state):
             continue
 
         if out == "TP2":
-            msg = f"✅ {head}: TP2 vuruldu. Nəticə ≈ {pnl:+.1f}$"
-
+            msg = f"✅ {head}: TP2 vuruldu ({pnl:+.1f}$). Hamısını bağla."
         elif out == "BE":
-            msg = (
-                f"🟡 {head}: TP1 vuruldu, sonra girişə qayıtdı "
-                f"(breakeven). Nəticə ≈ {pnl:+.1f}$"
-            )
-
+            msg = f"🟡 {head}: girişə qayıtdı, qalanı bağla ({pnl:+.1f}$)."
         elif out == "SL":
-            msg = f"❌ {head}: SL vuruldu. Nəticə ≈ {pnl:+.1f}$"
-
+            msg = f"❌ {head}: SL vuruldu ({pnl:+.1f}$)."
         elif out == "TIME":
-            msg = (
-                f"⌛ {head}: siqnal köhnəldi (vaxt bitdi), mövqeni bağla. "
-                f"Nəticə ≈ {pnl:+.1f}$"
-            )
-
+            msg = f"⌛ {head}: vaxt bitdi, mövqeni bağla ({pnl:+.1f}$)."
         else:
-            # NAMƏLUM Telegram-a göndərilmir.
             msg = None
 
         if msg:
-            send(msg + "\n(0.01 lotda, spreadsiz)")
+            send(msg)
 
         state["closed"].append({
             "id": s["id"],
@@ -834,6 +918,7 @@ def process_open(df, state):
             "vol": bool(s.get("vol", False)),
             "gross": float(pnl),
             "closed_at": today,
+            "closed_ts": str(df.index[-1]),
         })
 
     state["open"] = still
@@ -1098,58 +1183,53 @@ def zone_line(l):
     return f"• {l['price']:.1f} (×{l['strength']}) {tag}"
 
 
-def make_report(ana, t):
+def action_line(ana, state, t):
     z = ana["zmap"]
-    la = f"{ana['liq_above']:.1f}" if ana["liq_above"] else "yoxdur"
-    lb = f"{ana['liq_below']:.1f}" if ana["liq_below"] else "yoxdur"
-    icon = {"BUY": "📈", "SELL": "📉", "NEUTRAL": "⚖️"}[z["bias"]]
-    word = {"BUY": "BUY", "SELL": "SELL", "NEUTRAL": "NEYTRAL"}[z["bias"]]
-
-    txt = f"📊 BAZAR XƏRİTƏSİ | GOLD | {t.strftime('%H:%M')} UTC\n"
-    txt += f"{icon} Bias: {word}\n"
-    txt += f"Qiymət: {ana['price']:.2f}"
-
-    if z["qn"]:
-        txt += f" | Qərar nöqtəsi: {z['qn']['price']:.1f} (×{z['qn']['strength']})"
-
-    txt += f"\nTrend: {trend_line(ana)} ({ana['score']:+d}/{ana['total']})\n\n"
-
-    if z["bias"] == "BUY":
-        txt += "🟢 Alış zonaları (bias istiqamətində):\n"
-    elif z["bias"] == "SELL":
-        txt += "🔴 Satış zonaları (bias istiqamətində):\n"
-
-    if z["zones"]:
-        txt += "\n".join(zone_line(l) for l in z["zones"]) + "\n"
-        n = z["nearest"]
-        txt += f"🎯 Ən yaxın zona: {n['price']:.1f}"
-        txt += " (fresh)\n" if n.get("fresh") else "\n"
-    elif z["bias"] == "NEUTRAL":
-        txt += (
-            "Bias aydın deyil: qiymət qərar nöqtəsinə yaxındır, ya da "
-            "timeframe-lər ziddiyyətlidir. Girmə, gözlə.\n"
-            f"Müqavimət: {fmt_levels(ana['res'], 2)}\n"
-            f"Dəstək: {fmt_levels(ana['sup'], 2)}\n"
-        )
-    else:
-        txt += "Biasın istiqamətində yaxın zona yoxdur.\n"
-
     tr = ana["trends"]
+
+    if state is not None:
+        if state["open"]:
+            o = state["open"][0]
+            return f"Açıq: #{o['id']} {o['side']} (giriş {o['entry']:.2f}). TP1/SL-i gözlə."
+
+        hr, _ = risk_halt(state, t)
+        if hr:
+            return f"Fasilə: {hr}."
+
+        if state["pending"]:
+            p = state["pending"][0]
+            return f"Plan #P{p['pid']} {p['side']}: {p['entry']:.2f} zonası gözlənilir."
+
+    if z["bias"] == "NEUTRAL":
+        return "Girmə: bias aydın deyil."
+
     if (z["bias"] == "BUY" and tr["M5"] == "SELL" and tr["M15"] == "SELL") or (
         z["bias"] == "SELL" and tr["M5"] == "BUY" and tr["M15"] == "BUY"
     ):
-        txt += "⚠️ M5 və M15 biasın əksinədir: geri çəkilmə mərhələsidir, təsdiq şamı olmadan girmə.\n"
+        return "Girmə: geri çəkilmə mərhələsidir, təsdiq gözlə."
 
-    if z["counter"]:
-        txt += "⛔ Bias tərsi (girmə): " + ", ".join(f"{l['price']:.1f}" for l in z["counter"]) + "\n"
+    n = z["nearest"]
+    txt = f"İzlə: {z['bias']} fürsəti"
+    if n:
+        txt += f", ən yaxın zona {n['price']:.1f}" + (" (fresh)" if n.get("fresh") else "")
+    return txt + "."
 
-    txt += f"Likvidlik: yuxarıda {la}, aşağıda {lb}\n"
 
-    if ana["sweep"]:
-        txt += f"Son süpürmə: {ana['sweep']}\n"
+def make_report(ana, t, state=None):
+    z = ana["zmap"]
+    word = {"BUY": "BUY", "SELL": "SELL", "NEUTRAL": "NEYTRAL"}[z["bias"]]
+    tr = " ".join(f"{k}{ARROW[ana['trends'][k]]}" for k in ("M5", "M15", "H1", "H4"))
 
-    txt += "(×N: çəki, fresh: səviyyəyə hələ toxunulmayıb)\n"
-    txt += "Maliyyə məsləhəti deyil."
+    txt = f"📊 GOLD {t.strftime('%H:%M')} UTC | {ana['price']:.2f}\n"
+    txt += f"Bias: {word} | {tr}\n"
+    txt += f"👉 {action_line(ana, state, t)}\n"
+
+    parts = []
+    if z["qn"]:
+        parts.append(f"Qərar nöqtəsi {z['qn']['price']:.1f}")
+    parts.append(f"Müqavimət {fmt_levels(ana['res'], 2)}")
+    parts.append(f"Dəstək {fmt_levels(ana['sup'], 2)}")
+    txt += " | ".join(parts)
     return txt
 
 
@@ -1159,14 +1239,20 @@ def maybe_report(state, t, ana, df=None):
     if lr and (t - pd.Timestamp(lr)) < pd.Timedelta(minutes=REPORT_EVERY_MIN):
         return
 
-    text = make_report(ana, t)
+    text = make_report(ana, t, state)
+    lc = state.get("last_chart")
+    chart_due = (not lc) or (t - pd.Timestamp(lc)) >= pd.Timedelta(minutes=REPORT_CHART_EVERY_MIN)
 
-    try:
-        if df is None:
-            raise ValueError("df yoxdur")
-        send_photo(make_chart_pro(df, ana, title="BAZAR ANALİZİ"), text)
-    except Exception as e:
-        print("Hesabat şəkli göndərilmədi:", e)
+    sent_photo = False
+    if chart_due and df is not None:
+        try:
+            send_photo(make_chart_pro(df, ana, title="BAZAR XƏRİTƏSİ"), text)
+            state["last_chart"] = str(t)
+            sent_photo = True
+        except Exception as e:
+            print("Hesabat şəkli göndərilmədi:", e)
+
+    if not sent_photo:
         send(text)
 
     state["last_report"] = str(t)
@@ -1200,8 +1286,11 @@ def sell_ok(df):
 def entry_gates(df, ana, side, entry):
     # bütün giriş mənbələri (plan və köhnə setup) eyni qapılardan keçir
     opp = "SELL" if side == "BUY" else "BUY"
-    if ana["trends"]["H1"] == opp:
+    if H1_HARD and ana["trends"]["H1"] == opp:
         return False, "H1 əsas trend əks istiqamətdədir"
+
+    if ana["risk"]["tp1"] < 6 * SPREAD_EST:
+        return False, "spread TP1-ə görə çoxdur"
 
     if side == "BUY":
         if ana["score"] < PLAN_MIN_SCORE:
@@ -1223,16 +1312,58 @@ def entry_gates(df, ana, side, entry):
     return True, ""
 
 
+def rsi14(df, period=14):
+    d = df["close"].diff()
+    up = d.clip(lower=0).ewm(alpha=1 / period, adjust=False).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / period, adjust=False).mean()
+    last_dn = float(dn.iloc[-1])
+    if last_dn == 0:
+        return 100.0
+    rs = float(up.iloc[-1]) / last_dn
+    return 100.0 - 100.0 / (1.0 + rs)
+
+
+def atr5(df, period=14):
+    pc = df["close"].shift(1)
+    tr = pd.concat(
+        [df["high"] - df["low"], (df["high"] - pc).abs(), (df["low"] - pc).abs()],
+        axis=1,
+    ).max(axis=1)
+    v = tr.rolling(period).mean().iloc[-1]
+    return float(v) if pd.notna(v) else 1.0
+
+
 def signal_score(df, ana, side, entry):
-    # 0-10: trend 0-4, boşluq 0-2, səviyyə 0-2, volatillik 0-1, likvidlik süpürməsi 0-1
+    # 0-10: trend 0-3 (M15/H1/H4), momentum 0-2, qiymət hərəkəti 0-2, boşluq 0-2, volatillik 0-1
     tr = ana["trends"]
     opp = "SELL" if side == "BUY" else "BUY"
     risk = ana["risk"]
 
-    t = sum(1 for k in ("M5", "M15", "H1", "H4") if tr[k] == side)
+    t = sum(1 for k in ("M15", "H1", "H4") if tr[k] == side)
+    if tr["H1"] == opp:
+        t -= 1
     if tr["H4"] == opp:
         t -= 1
-    trend = max(0, min(4, t))
+    trend = max(0, min(3, t))
+
+    close = df["close"]
+    e20 = close.ewm(span=20).mean()
+    slope = float(e20.iloc[-1] - e20.iloc[-4])
+    r = rsi14(df)
+    if side == "BUY":
+        mom = (1 if slope > 0 else 0) + (1 if 50 <= r <= 75 else 0)
+    else:
+        mom = (1 if slope < 0 else 0) + (1 if 25 <= r <= 50 else 0)
+
+    same = ana["sup"] if side == "BUY" else ana["res"]
+    at_level = any(
+        l["strength"] >= 3
+        and 0 <= ((entry - l["price"]) if side == "BUY" else (l["price"] - entry)) <= 3.0
+        for l in same
+    )
+    sw = ana.get("sweep") or ""
+    sweep = (side == "BUY" and "dib likvidliyi" in sw) or (side == "SELL" and "zirvə likvidliyi" in sw)
+    action = (1 if at_level else 0) + (1 if (sweep or ana["zmap"]["bias"] == side) else 0)
 
     opp_levels = ana["res"] if side == "BUY" else ana["sup"]
     near = next(
@@ -1249,28 +1380,14 @@ def signal_score(df, ana, side, entry):
         dist = abs(near["price"] - entry)
         room = 2 if dist >= risk["tp2"] + 1.0 else (1 if dist >= risk["tp1"] + 1.0 else 0)
 
-    same = ana["sup"] if side == "BUY" else ana["res"]
-    at_level = any(
-        l["strength"] >= 3
-        and 0 <= ((entry - l["price"]) if side == "BUY" else (l["price"] - entry)) <= 3.0
-        for l in same
-    )
-    level = (1 if at_level else 0) + (1 if ana["zmap"]["bias"] == side else 0)
-
     vol = 1 if atr_ratio(df) <= 2.0 else 0
 
-    sw = ana.get("sweep") or ""
-    sweep = 1 if (
-        (side == "BUY" and "dib likvidliyi" in sw)
-        or (side == "SELL" and "zirvə likvidliyi" in sw)
-    ) else 0
-
-    comp = {"trend": trend, "room": room, "level": level, "vol": vol, "sweep": sweep}
+    comp = {"trend": trend, "momentum": mom, "action": action, "room": room, "vol": vol}
     return max(0, min(10, sum(comp.values()))), comp
 
 
 def score_grade(sc):
-    return "💪 GÜCLÜ" if sc >= 7 else ("🟡 ORTA" if sc >= MIN_SCORE else "⚠️ ZƏİF")
+    return "Yüksək" if sc >= 7 else ("Orta" if sc >= MIN_SCORE else "Aşağı")
 
 
 def score_gate(df, ana, side, entry):
@@ -1278,6 +1395,23 @@ def score_gate(df, ana, side, entry):
     if sc < MIN_SCORE:
         return False, f"zəif siqnal ({sc}/10, minimum {MIN_SCORE})", sc, comp
     return True, "", sc, comp
+
+
+def risk_halt(state, t):
+    # gündəlik zərər limiti və ardıcıl SL-dən sonra fasilə
+    today = t.strftime("%Y-%m-%d")
+    day_pnl = sum(r["gross"] for r in state["closed"] if r.get("closed_at") == today)
+    if day_pnl <= -DAILY_MAX_LOSS:
+        return f"gündəlik zərər limiti dolub ({day_pnl:+.1f}$)", "loss:" + today
+
+    rows = sorted(state["closed"], key=lambda r: r.get("closed_ts") or r["ts"])
+    if len(rows) >= PAUSE_AFTER_SL and all(r["outcome"] == "SL" for r in rows[-PAUSE_AFTER_SL:]):
+        lt = pd.Timestamp(rows[-1].get("closed_ts") or rows[-1]["ts"])
+        if (t - lt) < pd.Timedelta(minutes=PAUSE_MIN):
+            until = (lt + pd.Timedelta(minutes=PAUSE_MIN)).strftime("%H:%M")
+            return f"ardıcıl {PAUSE_AFTER_SL} SL, fasilə {until} UTC-dək", "sl:" + str(rows[-1]["id"])
+
+    return None, None
 
 
 def in_cooldown(state, t):
@@ -1296,7 +1430,7 @@ def make_plan(df, ana):
 
     for side in ("BUY", "SELL"):
         opp = "SELL" if side == "BUY" else "BUY"
-        if b15 != side or b60 == opp:
+        if b15 != side or (H1_HARD and b60 == opp):
             continue
         if PLAN_NEED_H1 and b60 != side:
             continue
@@ -1442,30 +1576,31 @@ def emit_entry(df, state, ana, side, entry, zone, label, ts, confirm_text, plan_
     vol = atr_ratio(df) > 2.0
     score, comp = signal_score(df, ana, side, entry)
 
-    src_line = "Mənbə: " + label
-    if plan_id:
-        src_line += " (plan #P" + str(plan_id) + ")"
+    note = (confirm_text or "").strip()
 
     caption = (
-        f"✅ QƏRAR: GİR | GOLD M5 | {side} | #{sid}\n"
-        f"{src_line}\n"
-        f"Təsdiq: {confirm_text}\n\n"
-        f"Giriş: {entry:.2f}\n"
-        f"SL: {sl:.2f}\n"
-        f"TP1: {tp1:.2f} (yarısını bağla, SL-i girişə çək)\n"
-        f"TP2: {tp2:.2f}\n"
-        f"Zona: {zone:.2f}\n"
-        f"Risk/mükafat: 1:{risk['tp1'] / risk['sl']:.1f} (TP1), 1:{risk['tp2'] / risk['sl']:.1f} (TP2) | SL məsafəsi {risk['sl']:.1f}$ (ATR)\n"
-        f"Keyfiyyət: {score}/10 {score_grade(score)} (trend {comp['trend']}/4, boşluq {comp['room']}/2, "
-        f"səviyyə {comp['level']}/2, vol {comp['vol']}/1, süpürmə {comp['sweep']}/1)\n"
-        f"{ana_summary(ana)}\n"
-        f"Qiymət mənbəyi: Twelve Data XAU/USD (broker fərqlənə bilər)\n"
-        f"Yalnız qiymət {entry - MAX_PRICE_DRIFT:.2f}-{entry + MAX_PRICE_DRIFT:.2f} aralığındadırsa gir.\n"
-        f"Maliyyə məsləhəti deyil."
+        f"✅ GİR | #{sid}\n"
+        f"GOLD — {side}\n"
+        f"{entry:.2f}\n"
+        f"STOP LOSS\n"
+        f"{sl:.2f}\n"
+        f"TAKE PROFIT 1\n"
+        f"{tp1:.2f}\n"
+        f"TAKE PROFIT 2\n"
+        f"{tp2:.2f}\n"
+        f"Keyfiyyət balı: {score_grade(score)} ({score}/10)\n"
+        f"Timeframe: M5\n\n"
+        f"{entry - MAX_PRICE_DRIFT:.2f}-{entry + MAX_PRICE_DRIFT:.2f} aralığındadırsa gir. "
+        f"TP1 vurulanda SL girişə çəkilir."
     )
 
     if vol:
-        caption += "\n⚠️ Volatillik yüksəkdir."
+        caption += "\n⚠️ Volatillik yüksək."
+
+    if note:
+        caption += "\n⚠️ Bildiriş " + note
+
+    caption += "\nMaliyyə məsləhəti deyil."
 
     try:
         send_photo(
@@ -1521,20 +1656,14 @@ def maybe_create_plan(df, state, t, ana):
     c = float(df["close"].iloc[-1])
     col = "yaşıl" if side == "BUY" else "qırmızı"
 
+    move = "enib" if side == "BUY" else "çıxıb"
+
     text = (
-        f"📋 HAZIRLIQ #P{pid} | GOLD M5 | {side}\n"
-        f"⏳ QƏRAR: HƏLƏ GİRMƏ, gözlə.\n"
-        f"Giriş zonası: {entry:.2f} (EMA20).\n"
-        f"Qiymət zonaya toxunub {col} şamla bağlananda ayrıca "
-        f"\"QƏRAR: GİR\" və ya \"QƏRAR: GİRMƏ\" yazacam.\n\n"
-        f"Hazırkı qiymət: {c:.2f}\n"
-        f"Təxmini giriş: {entry:.2f}\n"
-        f"SL: {sl:.2f} | TP1: {tp1:.2f} | TP2: {tp2:.2f} (1:{risk['tp1'] / risk['sl']:.1f} / 1:{risk['tp2'] / risk['sl']:.1f})\n"
-        f"Keyfiyyət (təxmini): {sc}/10 {score_grade(sc)}\n"
-        f"Ləğv: M5 şam {inval:.2f}-i keçib bağlanarsa\n"
-        f"{ana_summary(ana)}\n"
-        f"Plan {PLAN_EXPIRE_CANDLES * 5 // 60} saat qüvvədədir.\n"
-        f"Maliyyə məsləhəti deyil."
+        f"📋 HAZIRLIQ #P{pid} | GOLD — {side}\n"
+        f"⏳ Hələ girmə: qiymət {entry:.2f}-ə {move} {col} şamla bağlananda \"GİR\" yazacam.\n"
+        f"Hazırkı: {c:.2f} | Ləğv: {inval:.2f} keçilərsə\n"
+        f"SL {sl:.2f} | TP1 {tp1:.2f} | TP2 {tp2:.2f}\n"
+        f"Bal: {score_grade(sc)} ({sc}/10) | Plan {PLAN_EXPIRE_CANDLES * 5 // 60} saat qüvvədədir."
     )
 
     try:
@@ -1610,11 +1739,14 @@ def daily_report(state, t):
             st = side_stats([r for r in day_rows if r["side"] == side])
             if st["n"]:
                 txt += (
-                    f"{side}: {st['n']} | uğurlu (TP1 vurulan): {st['ok']} ({pct(st['ok'], st['n'])}) | "
-                    f"TP2 {st['tp2']} | BE {st['be']} | SL {st['sl']} | ≈ {st['pnl']:+.1f}$\n"
+                    f"{side}: uğurlu {st['ok']} | uğursuz {st['sl']} | TP2 {st['tp2']} | "
+                    f"BE {st['be']} | ≈ {st['pnl']:+.1f}$\n"
                 )
         tot = side_stats(day_rows)
-        txt += f"Cəmi: TP1 {tot['ok']} | TP2 {tot['tp2']} | SL {tot['sl']}\n"
+        txt += (
+            f"Cəmi: TP1 {tot['ok']} | TP2 {tot['tp2']} | SL {tot['sl']} | "
+            f"nəticə {tot['pnl']:+.1f}$ | uğur {pct(tot['ok'], tot['n'])}\n"
+        )
 
     txt += "\nSon 30 gün:\n"
     res = {}
@@ -1659,16 +1791,16 @@ def daily_report(state, t):
 
 
 def lag_text(candle_start):
-    # şam bağlandıqdan bildirişə qədər neçə dəqiqə keçdi
+    # yalnız 5 dəqiqədən çox gecikmə olarsa göstərilir
     try:
         now = pd.Timestamp.now(tz="UTC").tz_localize(None)
         m = (now - (pd.Timestamp(candle_start) + pd.Timedelta(minutes=5))).total_seconds() / 60
-        return f"bildiriş gecikməsi ≈ {max(m, 0):.0f} dəq"
+        return f" (gecikmə ≈ {m:.0f} dəq)" if m >= 5 else ""
     except Exception:
         return ""
 
 
-def process_pending(df, state, ana, allow_entry=True):
+def process_pending(df, state, ana, block_reason=None):
     still = []
 
     for p in state["pending"]:
@@ -1676,7 +1808,7 @@ def process_pending(df, state, ana, allow_entry=True):
         side = p["side"]
         entry = p["entry"]
         inval = p["inval"]
-        tag = f"#P{p['pid']} ({side})"
+        tag = f"#P{p['pid']}"
         after = df[df.index > pts]
 
         # 1) ləğv: M5 şam ləğv səviyyəsini keçib bağlanıb
@@ -1693,10 +1825,15 @@ def process_pending(df, state, ana, allow_entry=True):
                     else after.index[after["close"] > inval][0]
                 )
                 send(
-                    f"⛔ QƏRAR: GİRMƏ. Plan {tag} ləğv oldu: M5 şam {brk.strftime('%H:%M')} UTC-də "
-                    f"{inval:.2f} səviyyəsini keçib bağlandı ({lag_text(brk)}). Girmə."
+                    f"⛔ GİRMƏ | {tag}: plan ləğv, M5 şam {brk.strftime('%H:%M')} UTC-də "
+                    f"{inval:.2f}-i keçib bağlandı{lag_text(brk)}."
                 )
                 continue
+
+        # 1b) M15 trend əks tərəfə dönübsə plan ləğv olur
+        if bias_closed(df, 15) == ("SELL" if side == "BUY" else "BUY"):
+            send(f"⛔ GİRMƏ | {tag}: M15 trend dəyişdi, plan ləğv.")
+            continue
 
         # 2) toxunuş
         if len(after):
@@ -1709,8 +1846,15 @@ def process_pending(df, state, ana, allow_entry=True):
             touched = after
 
         if not len(touched):
+            sl_ref = ana["risk"]["sl"] if ana else SL
+            last_c = float(df["close"].iloc[-1])
+            far = (last_c - entry) if side == "BUY" else (entry - last_c)
+            if far > PLAN_RUNAWAY_MULT * sl_ref:
+                send(f"⛔ GİRMƏ | {tag}: qiymət zonadan çox uzaqlaşdı, plan ləğv.")
+                continue
+
             if len(after) > PLAN_EXPIRE_CANDLES:
-                send(f"⛔ QƏRAR: GİRMƏ. Plan {tag} vaxtı bitdi: qiymət zonaya gəlmədi.")
+                send(f"⛔ GİRMƏ | {tag}: vaxt bitdi, qiymət zonaya gəlmədi.")
                 continue
             still.append(p)
             continue
@@ -1726,13 +1870,13 @@ def process_pending(df, state, ana, allow_entry=True):
 
         if not len(conf):
             if len(cands) > CONFIRM_WAIT_CANDLES:
-                send(f"⛔ QƏRAR: GİRMƏ. Plan {tag}: toxunuşdan sonra təsdiq şamı gəlmədi. Girmə.")
+                send(f"⛔ GİRMƏ | {tag}: toxunuşdan sonra təsdiq şamı gəlmədi.")
                 continue
 
             if not p.get("touch_notified"):
                 send(
-                    f"📍 Plan {tag}: ⏳ QƏRAR: HƏLƏ GİRMƏ. Qiymət {tt.strftime('%H:%M')} UTC-də giriş zonasına "
-                    f"({entry:.2f}) çatdı ({lag_text(tt)}). Təsdiq şamı gözlənilir."
+                    f"📍 {tag}: qiymət {entry:.2f} zonasına çatdı{lag_text(tt)}. "
+                    f"Təsdiq şamı gözlənilir, hələ girmə."
                 )
                 p["touch_notified"] = True
 
@@ -1743,15 +1887,15 @@ def process_pending(df, state, ana, allow_entry=True):
         age = int((df.index > cc).sum())
 
         if age >= PLAN_ALERT_WINDOW:
-            send(f"⛔ QƏRAR: GİRMƏ. Plan {tag}: təsdiq gəlmişdi, amma bildiriş gecikdi. Girmə.")
+            send(f"⛔ GİRMƏ | {tag}: təsdiq gəlmişdi, amma bildiriş gecikdi.")
             continue
 
         if ana is None:
             still.append(p)
             continue
 
-        if not allow_entry:
-            send(f"⛔ QƏRAR: GİRMƏ. Plan {tag}: təsdiq xəbər və ya qeyri-işlək seans vaxtına düşdü. Girmə.")
+        if block_reason:
+            send(f"⛔ GİRMƏ | {tag}: təsdiq gəldi, amma {block_reason}.")
             continue
 
         ccl = float(conf["close"].iloc[0])
@@ -1774,38 +1918,38 @@ def process_pending(df, state, ana, allow_entry=True):
                 ok, why = False, "təsdiqdən sonrakı şam giriş zonasına qayıtdı"
 
         if not ok:
-            send(f"⛔ QƏRAR: GİRMƏ. Plan {tag}: təsdiq gəldi, amma {why}. Girmə.")
+            send(f"⛔ GİRMƏ | {tag}: təsdiq gəldi, amma {why}.")
             continue
 
         try:
             live = live_price()
         except Exception as e:
-            print("Canlı qiymət alınmadı:", e)
-            live = ccl
+            print("Canlı qiymət alınmadı, giriş göndərilmir:", e)
+            still.append(p)
+            continue
 
         if abs(live - ccl) > MAX_PRICE_DRIFT:
-            send(f"⛔ QƏRAR: GİRMƏ. Plan {tag}: təsdiq gəldi, amma qiymət qaçıb ({live:.2f}). Girmə.")
+            send(f"⛔ GİRMƏ | {tag}: təsdiq gəldi, amma qiymət qaçıb ({live:.2f}).")
             continue
 
         if repeat_zone(state, side, ccl, cc):
-            send(f"⛔ QƏRAR: GİRMƏ. Plan {tag}: eyni zonada yaxın vaxtda siqnal olub.")
+            send(f"⛔ GİRMƏ | {tag}: eyni zonada yaxın vaxtda siqnal olub.")
+            continue
+
+        if abs(ccl - entry) > EXT_ZONE_MULT * ana["risk"]["sl"]:
+            send(f"⛔ GİRMƏ | {tag}: qiymət zonadan çox uzaqlaşıb.")
             continue
 
         ok2, why2, _, _ = score_gate(df_cc, ana, side, ccl)
         if not ok2:
-            send(f"⛔ QƏRAR: GİRMƏ. Plan {tag}: {why2}.")
+            send(f"⛔ GİRMƏ | {tag}: {why2}.")
             continue
 
         if day_count(state, cc) >= MAX_SIGNALS_PER_DAY:
-            send(f"⛔ QƏRAR: GİRMƏ. Plan {tag}: gündəlik limit ({MAX_SIGNALS_PER_DAY}) dolub. Girmə.")
+            send(f"⛔ GİRMƏ | {tag}: gündəlik limit ({MAX_SIGNALS_PER_DAY}) dolub.")
             continue
 
-        col = "yaşıl" if side == "BUY" else "qırmızı"
-        word = "yuxarı" if side == "BUY" else "aşağı"
-        confirm_text = (
-            f"toxunuş {tt.strftime('%H:%M')}, {col} şam {cc.strftime('%H:%M')} UTC "
-            f"giriş zonasından {word} bağlandı ({lag_text(cc)})"
-        )
+        confirm_text = lag_text(cc)
 
         emit_entry(df, state, ana, side, live, entry, f"PLAN {side}", cc, confirm_text, plan_id=p["pid"])
 
@@ -1844,8 +1988,22 @@ def _run(state):
     news = news_block(t + pd.Timedelta(minutes=5))
     quiet = in_blackout(t)
 
+    halt_reason, halt_key = risk_halt(state, t)
+    if halt_reason and state.get("halt_key") != halt_key:
+        send(f"⏸ FASİLƏ: {halt_reason}. Yeni giriş yoxdur.")
+        state["halt_key"] = halt_key
+
+    if news:
+        block = "xəbər vaxtıdır"
+    elif quiet:
+        block = "qeyri-işlək seans"
+    elif closed_ago > FRESH_ENTRY_MIN:
+        block = f"məlumat {closed_ago:.0f} dəq gecikib"
+    else:
+        block = halt_reason
+
     # ləğv və giriş bildirişləri gec işləyən run-da da itmir (yeni siqnal yoxlamasından əvvəl)
-    process_pending(df, state, ana, allow_entry=not (news or quiet))
+    process_pending(df, state, ana, block_reason=block)
 
     if closed_ago > FRESH_MINUTES:
         print("Şam köhnədir (yeni siqnal axtarılmır).")
@@ -1864,6 +2022,10 @@ def _run(state):
 
     if state["open"]:
         print("Açıq siqnal var, yeni giriş axtarılmır.")
+        return
+
+    if halt_reason:
+        print("Risk fasiləsi:", halt_reason)
         return
 
     if in_cooldown(state, t):
@@ -1898,6 +2060,9 @@ def _run(state):
             sig = None
         elif repeat_zone(state, side, entry, t):
             print("Eyni zonada yaxın vaxtda siqnal olub, setup keçildi.")
+            sig = None
+        elif abs(entry - zone) > EXT_ZONE_MULT * ana["risk"]["sl"]:
+            print("Qiymət zonadan çox uzaqlaşıb, setup keçildi.")
             sig = None
         else:
             ok2, why2, _, _ = score_gate(df, ana, side, entry)
@@ -2048,6 +2213,82 @@ def run_replay(days=10):
             sl = sum(1 for r in sub if r["outcome"] == "SL")
             lines.append(f"{side}: {len(sub)} giriş, SL {sl}, nəticə {sum(r['gross'] for r in sub):+.1f}$")
 
+    def met(rows_):
+        n_ = len(rows_)
+        wins = [r["gross"] for r in rows_ if r["gross"] > 0]
+        loss = [r["gross"] for r in rows_ if r["gross"] < 0]
+        gp, gl = sum(wins), -sum(loss)
+        pf = (gp / gl) if gl else (float("inf") if gp else 0.0)
+        return {
+            "n": n_,
+            "win": 100.0 * len(wins) / n_ if n_ else 0.0,
+            "pf": pf,
+            "avgw": gp / len(wins) if wins else 0.0,
+            "avgl": -gl / len(loss) if loss else 0.0,
+            "net": sum(r["gross"] for r in rows_),
+        }
+
+    def pf_txt(v):
+        return "∞" if v == float("inf") else f"{v:.2f}"
+
+    last_ts = full.index[-1]
+    cur_m = {}
+    for dd in (30, 90):
+        cut = last_ts - pd.Timedelta(days=dd)
+        rw = [r for r in state["closed"] if pd.Timestamp(r["ts"]) >= cut]
+        m = met(rw)
+        cur_m[str(dd)] = m
+        lines.append(
+            f"Son {dd} gün: {m['n']} giriş | qazanc {m['win']:.0f}% | PF {pf_txt(m['pf'])} | "
+            f"orta qazanc {m['avgw']:+.1f}$ | orta zərər {-m['avgl']:+.1f}$ | "
+            f"cəmi {m['net']:+.1f}$ ({m['net'] - spread * m['n']:+.1f}$ spreadlə)"
+        )
+        for side in ("BUY", "SELL"):
+            ms = met([r for r in rw if r["side"] == side])
+            if ms["n"]:
+                lines.append(
+                    f"  {side}: {ms['n']} | qazanc {ms['win']:.0f}% | PF {pf_txt(ms['pf'])} | {ms['net']:+.1f}$"
+                )
+
+    sig_now = {
+        "profile": PROFILE,
+        "sl_mode": os.environ.get("SL_MODE", "ATR"),
+        "mirror": mirror,
+        "min_score": MIN_SCORE,
+    }
+    fname = f"replay_last_{PROFILE}_{'M' if mirror else 'N'}.json"
+    try:
+        with open(fname, encoding="utf-8") as f:
+            prev = json.load(f)
+    except Exception:
+        prev = None
+
+    if prev and prev.get("m", {}).get("90"):
+        pm, cm = prev["m"]["90"], cur_m["90"]
+        ps = prev.get("sig", {})
+        lines.append(
+            f"Əvvəlki test (SL {ps.get('sl_mode')}, bal≥{ps.get('min_score')}): 90 gün "
+            f"{pm['net']:+.1f}$ → {cm['net']:+.1f}$ (Δ {cm['net'] - pm['net']:+.1f}$), "
+            f"giriş {pm['n']} → {cm['n']}"
+        )
+
+    if os.environ.get("REPLAY_SAVE") == "1":
+        try:
+            with open(fname, "w", encoding="utf-8") as f:
+                json.dump(
+                    {
+                        "sig": sig_now,
+                        "at": str(last_ts),
+                        "m": {
+                            k: {kk: (None if vv == float("inf") else vv) for kk, vv in v.items()}
+                            for k, v in cur_m.items()
+                        },
+                    },
+                    f, ensure_ascii=False, indent=1,
+                )
+        except Exception as e:
+            print("replay nəticəsi yazılmadı:", e)
+
     def bucket(name, rows_):
         if rows_:
             sl_n = sum(1 for r in rows_ if r["outcome"] == "SL")
@@ -2098,6 +2339,10 @@ def main():
     try:
         _run(state)
     finally:
+        if _SENT:
+            state["sent"] = (state.get("sent", []) + _SENT)[-300:]
+            _SENT.clear()
+
         save_state(state)
 
 
