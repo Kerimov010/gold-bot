@@ -164,16 +164,7 @@
  "bias_pend": {},
  "news_notified": [],
  "last_news_warn": "",
- "pending": [
-  {
-   "pid": 9,
-   "ts": "2026-12-02 19:10:00",
-   "side": "BUY",
-   "entry": 3653.9,
-   "inval": 3648.9,
-   "touch_notified": false
-  }
- ],
+ "pending": [],
  "next_plan": 10,
  "last_report": "2026-12-02 21:00:00",
  "last_plan_ts": "2026-12-02 19:10:00",
@@ -498,9 +489,14 @@
    "ts": "2026-12-02 21:05:38",
    "kind": "text",
    "text": "📊 GOLD 21:00 UTC | 3662.30\nBias: NEYTRAL | M5↑ M15↑ H1↑ H4↔\n👉 Plan #P9 BUY: 3653.90 zonası gözlənilir.\nQərar nöqtəsi 3689.1 | Müqavimət 3667.5(×4), 3677.5(×12) | Dəstək 3660.1(×4), 3656.8(×6)"
+  },
+  {
+   "ts": "2026-12-02 21:20:43",
+   "kind": "text",
+   "text": "⛔ GİRMƏ | #P9: vaxt bitdi, qiymət zonaya gəlmədi."
   }
  ],
  "plan_cancel": {
-  "2026-12-02": 3
+  "2026-12-02": 4
  }
 }
