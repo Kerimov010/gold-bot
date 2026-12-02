@@ -154,7 +154,7 @@
    "closed_at": "2026-11-27"
   }
  ],
- "last_daily": "2026-12-01",
+ "last_daily": "2026-12-02",
  "last_weekly": "",
  "last_status": "2026-11-24 13:55:00",
  "bias": {
@@ -175,9 +175,9 @@
   }
  ],
  "next_plan": 10,
- "last_report": "2026-12-02 19:30:00",
+ "last_report": "2026-12-02 20:00:00",
  "last_plan_ts": "2026-12-02 19:10:00",
- "last_chart": "2026-12-02 16:00:00",
+ "last_chart": "2026-12-02 20:00:00",
  "sent": [
   {
    "ts": "2026-12-01 14:20:41",
@@ -478,6 +478,16 @@
    "ts": "2026-12-02 19:35:34",
    "kind": "text",
    "text": "📊 GOLD 19:30 UTC | 3663.68\nBias: NEYTRAL | M5↑ M15↑ H1↑ H4↔\n👉 Plan #P9 BUY: 3653.90 zonası gözlənilir.\nQərar nöqtəsi 3689.1 | Müqavimət 3667.5(×4), 3677.5(×12) | Dəstək 3660.1(×4), 3656.8(×6)"
+  },
+  {
+   "ts": "2026-12-02 20:05:32",
+   "kind": "text",
+   "text": "📅 GÜNLÜK HESABAT | 2026-12-02\nBUY siqnalları: 0\nSELL siqnalları: 0\nTP1: 0\nTP2: 0\nSL: 0\nLəğv edilmiş planlar: 3\nUğur faizi: -\nÜmumi nəticə: +0.0$\n\nSon 30 gün: BUY 8 giriş, SL 6, -39.5$ | SELL 7 giriş, SL 3, +9.5$\nDaha yaxşı istiqamət: SELL\n⚠️ Son 30 gündə nəticə zəifdir: real girmə, qaydaları yenidən yoxla.\n(spreadsiz, 0.01 lot). Maliyyə məsləhətçisi deyiləm."
+  },
+  {
+   "ts": "2026-12-02 20:05:37",
+   "kind": "photo",
+   "text": "📊 GOLD 20:00 UTC | 3663.86\nBias: NEYTRAL | M5↑ M15↑ H1↑ H4↔\n👉 Plan #P9 BUY: 3653.90 zonası gözlənilir.\nQərar nöqtəsi 3689.1 | Müqavimət 3667.5(×4), 3677.5(×12) | Dəstək 3660.1(×4), 3656.8(×6)"
   }
  ],
  "plan_cancel": {
