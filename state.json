@@ -166,9 +166,9 @@
  "last_news_warn": "",
  "pending": [],
  "next_plan": 6,
- "last_report": "2026-12-01 21:45:00",
+ "last_report": "2026-12-02 04:00:00",
  "last_plan_ts": "2026-12-01 21:10:00",
- "last_chart": "2026-12-01 18:15:00",
+ "last_chart": "2026-12-02 04:00:00",
  "sent": [
   {
    "ts": "2026-12-01 14:20:41",
@@ -274,6 +274,11 @@
    "ts": "2026-12-01 23:20:38",
    "kind": "text",
    "text": "⛔ GİRMƏ | #P5: vaxt bitdi, qiymət zonaya gəlmədi."
+  },
+  {
+   "ts": "2026-12-02 04:05:32",
+   "kind": "photo",
+   "text": "📊 GOLD 04:00 UTC | 3594.37\nBias: NEYTRAL | M5↓ M15↓ H1↓ H4↔\n👉 Girmə: bias aydın deyil.\nQərar nöqtəsi 3587.1 | Müqavimət 3595.7(×6), 3602.6(×6) | Dəstək 3590.5(×2), 3587.1(×12)"
   }
  ]
 }
