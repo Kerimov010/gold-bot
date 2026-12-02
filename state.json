@@ -175,7 +175,7 @@
   }
  ],
  "next_plan": 7,
- "last_report": "2026-12-02 09:30:00",
+ "last_report": "2026-12-02 10:00:00",
  "last_plan_ts": "2026-12-02 08:35:00",
  "last_chart": "2026-12-02 08:00:00",
  "sent": [
@@ -348,6 +348,11 @@
    "ts": "2026-12-02 09:35:39",
    "kind": "text",
    "text": "📊 GOLD 09:30 UTC | 3624.76\nBias: NEYTRAL | M5↑ M15↑ H1↓ H4↔\n👉 Plan #P6 BUY: 3614.90 zonası gözlənilir.\nQərar nöqtəsi 3607.9 | Müqavimət 3630.6(×5), 3636.8(×6) | Dəstək 3619.6(×6), 3613.0(×3)"
+  },
+  {
+   "ts": "2026-12-02 10:05:32",
+   "kind": "text",
+   "text": "📊 GOLD 10:00 UTC | 3624.58\nBias: NEYTRAL | M5↑ M15↑ H1↓ H4↔\n👉 Plan #P6 BUY: 3614.90 zonası gözlənilir.\nQərar nöqtəsi 3607.9 | Müqavimət 3625.1(×4), 3630.6(×5) | Dəstək 3619.6(×6), 3613.0(×3)"
   }
  ]
 }
