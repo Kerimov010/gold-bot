@@ -18,33 +18,22 @@ TD_KEY = os.environ.get("TD_API_KEY", "")
 SL, TP1, TP2 = 9.0, 7.0, 15.0
 SL_ATR_MULT = 1.5          # YENİ: SL = M15 ATR(14) × bu əmsal (SL_MODE=FIXED ilə köhnə 9$)
 SL_MIN, SL_MAX = 6.0, 14.0
-MIN_SCORE = int(os.environ.get("MIN_SCORE", "5"))   # YENİ: bundan aşağı keyfiyyət balı olan giriş göndərilmir
 TOUCH = 3.0
 CLUSTER = 4.0
-COOLDOWN_CANDLES = 12
-FRESH_MINUTES = 4.5
 BREAK_BUFFER = 1.0
 BREAK_LOOKBACK = 36
 BUY_TREND_M5 = True   # YENİ: BUY üçün M5 trendi də yuxarı olmalıdır
-BUY_MAX_DROP = 20.0   # YENİ: son 3 saatın zirvəsindən bu qədərdən çox düşübsə BUY yoxdur
 DROP_LOOKBACK = 36
 PLAN_EXPIRE_CANDLES = 24   # YENİ: plan 24 şam (2 saat) qüvvədədir
-PLAN_MIN_GAP = 2.0         # qiymət EMA20-dən ən azı bu qədər uzaq olmalıdır
-PLAN_MAX_DIST = 12.0       # ...amma bundan çox uzaq olmamalıdır
 PLAN_ALERT_WINDOW = 3      # giriş toxunuşu bu qədər şamdan köhnədirsə bildiriş verilmir
-PLAN_COOLDOWN_MIN = 60
 ZONE_REPEAT_DIST = 6.0      # YENİ: eyni tərəf, bu qədər yaxın qiymət = eyni zona
 ZONE_REPEAT_HOURS = 4       # ...və bu müddət ərzində təkrar siqnal verilmir
 DAILY_REPORT_HOUR = 20      # UTC: gündəlik hesabat bu saatdan sonra bir dəfə göndərilir
 PLAN_MIN_INVAL = 5.0       # YENİ: ləğv səviyyəsi giriş zonasından ən azı bu qədər uzaq olmalıdır
-PLAN_MIN_SCORE = 2         # YENİ: bütün timeframe-lərin çəkili səsi (BUY ≥ +2, SELL ≤ -2)
 REPORT_EVERY_MIN = 30      # qısa hesabat 30 dəqiqədən bir
 REPORT_CHART_EVERY_MIN = 240   # şəkilli tam xəritə 4 saatdan bir
 CONFIRM_BUY = os.environ.get("CONFIRM_BUY", "0") == "1"  # BUY/SELL eyni qaydada: əlavə gecikmə yoxdur
 MAX_PRICE_DRIFT = float(os.environ.get("MAX_PRICE_DRIFT", "2.5"))  # canlı qiymət girişdən bu qədər uzaqlaşıbsa siqnal göndərilmir
-
-# YENİ: Asiya seansı bağlıdır (gecə yarısını keçən aralıq iki hissəyə bölünüb)
-NO_TRADE_UTC = ["22:00-23:59", "00:00-06:59"]
 
 NEWS_EVENTS = [
     ("2026-12-04 13:30", "NFP"),
@@ -67,6 +56,16 @@ MAX_HOLD = 72
 
 
 # ---------------- REJİMLƏR: FAST / NORMAL / STRICT ----------------
+# BÜTÜN AKTİV PARAMETRLƏR AŞAĞIDAKI _MODES CƏDVƏLİNDƏDİR (başqa yerdə köhnə dəyər qalmayıb).
+#                         FAST   NORMAL   STRICT
+# MIN_SCORE (min bal)       5       4        7
+# COOLDOWN_CANDLES (şam)    4       5        6
+# MAX_SIGNALS_PER_DAY       5       5        4
+# MAX_OPEN (paralel)        2       2        1
+# M15_SOFT (M15 yumşaq)    hə      hə       yox
+# H1_HARD (H1 məcburi)     yox     yox      hə
+# MOMENTUM_SETUP (FAST)    hə      hə       yox   (PULLBACK hər üç rejimdə var)
+# MAX_PRICE_DRIFT = 2.5 | PLAN_EXPIRE_CANDLES = 24 (yuxarıda, bütün rejimlər üçün)
 # FAST   : daha çevik giriş (momentum setup açıqdır), keyfiyyət filtri qorunur
 # NORMAL : balanslı
 # STRICT : yalnız güclü təsdiqli siqnallar
@@ -98,6 +97,7 @@ _MODES = {
     ),
 }
 globals().update(_MODES[PROFILE])
+BOT_VERSION = "r4-2026-12-02"
 
 if os.environ.get("MIN_SCORE"):
     MIN_SCORE = int(os.environ["MIN_SCORE"])
@@ -2072,6 +2072,7 @@ def _run(state):
         now - (t + pd.Timedelta(minutes=5))
     ).total_seconds() / 60
 
+    print(f"Versiya {BOT_VERSION} | profil {PROFILE} | min bal {MIN_SCORE} | cooldown {COOLDOWN_CANDLES} şam | paralel {MAX_OPEN} | limit {MAX_SIGNALS_PER_DAY}")
     print(f"Son şam: {t}, mənbə: {src}")
 
     process_open(df, state)
@@ -2489,7 +2490,7 @@ if __name__ == "__main__":
     try:
         main()
         if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
-            send("TEST — BOT ISLEYIR — REAL SIQNAL DEYIL")
+            send(f"TEST — BOT ISLEYIR — REAL SIQNAL DEYIL\nVersiya {BOT_VERSION} | profil {PROFILE} | min bal {MIN_SCORE} | cooldown {COOLDOWN_CANDLES} şam | paralel {MAX_OPEN} | gündəlik limit {MAX_SIGNALS_PER_DAY}")
     except Exception as e:
         manual = (
             os.environ.get("GITHUB_EVENT_NAME")
