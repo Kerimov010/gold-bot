@@ -164,10 +164,19 @@
  "bias_pend": {},
  "news_notified": [],
  "last_news_warn": "",
- "pending": [],
- "next_plan": 7,
+ "pending": [
+  {
+   "pid": 7,
+   "ts": "2026-12-02 10:45:00",
+   "side": "BUY",
+   "entry": 3626.02,
+   "inval": 3618.65,
+   "touch_notified": false
+  }
+ ],
+ "next_plan": 8,
  "last_report": "2026-12-02 10:30:00",
- "last_plan_ts": "2026-12-02 08:35:00",
+ "last_plan_ts": "2026-12-02 10:45:00",
  "last_chart": "2026-12-02 08:00:00",
  "sent": [
   {
@@ -354,6 +363,11 @@
    "ts": "2026-12-02 10:45:39",
    "kind": "text",
    "text": "⛔ GİRMƏ | #P6: vaxt bitdi, qiymət zonaya gəlmədi."
+  },
+  {
+   "ts": "2026-12-02 10:50:50",
+   "kind": "photo",
+   "text": "📋 HAZIRLIQ #P7 | GOLD — BUY\n⏳ Hələ girmə: qiymət 3626.02-ə enib yaşıl şamla bağlananda \"GİR\" yazacam.\nHazırkı: 3630.62 | Ləğv: 3618.65 keçilərsə\nSL 3617.62 | TP1 3632.52 | TP2 3636.32\nBal: Normal (5/10) | Plan 2 saat qüvvədədir."
   }
  ],
  "plan_cancel": {
