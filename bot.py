@@ -41,7 +41,7 @@ PLAN_MIN_SCORE = 2         # YENİ: bütün timeframe-lərin çəkili səsi (BUY
 REPORT_EVERY_MIN = 30      # qısa hesabat 30 dəqiqədən bir
 REPORT_CHART_EVERY_MIN = 240   # şəkilli tam xəritə 4 saatdan bir
 CONFIRM_BUY = os.environ.get("CONFIRM_BUY", "0") == "1"  # BUY/SELL eyni qaydada: əlavə gecikmə yoxdur
-MAX_PRICE_DRIFT = 1.5  # YENİ: canlı qiymət girişdən bu qədər uzaqlaşıbsa siqnal göndərilmir
+MAX_PRICE_DRIFT = float(os.environ.get("MAX_PRICE_DRIFT", "2.5"))  # canlı qiymət girişdən bu qədər uzaqlaşıbsa siqnal göndərilmir
 
 # YENİ: Asiya seansı bağlıdır (gecə yarısını keçən aralıq iki hissəyə bölünüb)
 NO_TRADE_UTC = ["22:00-23:59", "00:00-06:59"]
@@ -76,7 +76,7 @@ if PROFILE not in ("FAST", "NORMAL", "STRICT"):
 
 _MODES = {
     "FAST": dict(
-        MIN_SCORE=5, MAX_SIGNALS_PER_DAY=6, COOLDOWN_CANDLES=4, PLAN_COOLDOWN_MIN=20, PLAN_MIN_SCORE=1,
+        MIN_SCORE=5, MAX_SIGNALS_PER_DAY=5, COOLDOWN_CANDLES=4, PLAN_COOLDOWN_MIN=20, PLAN_MIN_SCORE=1,
         PLAN_MIN_GAP=1.0, PLAN_MAX_DIST=15.0, BUY_MAX_DROP=30.0, PLAN_NEED_H1=False,
         H1_HARD=False, M15_SOFT=True, MOMENTUM_SETUP=True, EXT_ZONE_MULT=1.0, FRESH_ENTRY_MIN=6.0,
         PAUSE_AFTER_SL=3, PAUSE_MIN=60, DAILY_MAX_LOSS=40.0, MAX_OPEN=2, TOTAL_RISK_LIMIT=28.0,
@@ -90,7 +90,7 @@ _MODES = {
         MIN_RR1=0.6, MIN_RR2=1.0, NO_TRADE_UTC=["22:00-23:59", "00:00-03:59"],
     ),
     "STRICT": dict(
-        MIN_SCORE=7, MAX_SIGNALS_PER_DAY=4, COOLDOWN_CANDLES=8, PLAN_COOLDOWN_MIN=40, PLAN_MIN_SCORE=2,
+        MIN_SCORE=7, MAX_SIGNALS_PER_DAY=4, COOLDOWN_CANDLES=6, PLAN_COOLDOWN_MIN=30, PLAN_MIN_SCORE=2,
         PLAN_MIN_GAP=2.0, PLAN_MAX_DIST=12.0, BUY_MAX_DROP=20.0, PLAN_NEED_H1=True,
         H1_HARD=True, M15_SOFT=False, MOMENTUM_SETUP=False, EXT_ZONE_MULT=0.6, FRESH_ENTRY_MIN=5.0,
         PAUSE_AFTER_SL=2, PAUSE_MIN=120, DAILY_MAX_LOSS=20.0, MAX_OPEN=1, TOTAL_RISK_LIMIT=14.0,
@@ -279,7 +279,7 @@ def buy_ok(df):
 
 # YENİ: trend davamı (EMA20-yə geri çəkilmə) - yalnız BUY, ayrı etiketlə
 def pullback_buy(df):
-    if bias_closed(df, 60) != "BUY":
+    if H1_HARD and bias_closed(df, 60) != "BUY":
         return None
 
     ema = df["close"].ewm(span=20).mean()
@@ -328,7 +328,7 @@ def momentum_setup(df, side):
 
 def pullback_sell(df):
     # pullback_buy-ın güzgü əksi
-    if bias_closed(df, 60) != "SELL":
+    if H1_HARD and bias_closed(df, 60) != "SELL":
         return None
 
     e = float(df["close"].ewm(span=20).mean().iloc[-1])
@@ -364,21 +364,34 @@ def check_raw(df):
             if m:
                 return m
 
-    if bias not in ("BUY", "SELL"):
+    if bias in ("BUY", "SELL"):
+        sides = [bias]
+    elif M15_SOFT:
+        sides = ["BUY", "SELL"]   # M15 neytraldır: M5 trendi hansı tərəfi göstərirsə o yoxlanır
+    else:
         return None
 
-    if bias == "BUY" and not buy_ok(df):
+    for sd in sides:
+        r = _setup_side(df, sd)
+        if r:
+            return r
+
+    return None
+
+
+def _setup_side(df, side):
+    # PULLBACK ENTRY setup-ları: EMA20 geri çəkilməsi və qırılma + retest
+    if side == "BUY" and not buy_ok(df):
         return None
 
-    if bias == "BUY":
+    if side == "SELL" and not sell_ok(df):
+        return None
+
+    if side == "BUY":
         pb = pullback_buy(df)
         if pb:
             return pb
-
-    if bias == "SELL" and not sell_ok(df):
-        return None
-
-    if bias == "SELL":
+    else:
         ps = pullback_sell(df)
         if ps:
             return ps
@@ -387,64 +400,49 @@ def check_raw(df):
     c = df.iloc[-1]
     prev = df.iloc[-2]
 
-    if bias == "BUY" and not (
-        last3["close"] > last3["open"]
-    ).all():
+    if side == "BUY" and not (last3["close"] > last3["open"]).all():
         return None
 
-    if bias == "SELL" and not (
-        last3["close"] < last3["open"]
-    ).all():
+    if side == "SELL" and not (last3["close"] < last3["open"]).all():
         return None
 
     sup = cluster(pivots(df, "low"))
     res = cluster(pivots(df, "high"))
-
     recent = df.iloc[-BREAK_LOOKBACK - 2:-2]
 
-    if bias == "SELL":
-        for s in sup:
+    if side == "SELL":
+        for lv in sup:
             broke = (
-                (recent["close"].shift(1) >= s)
-                & (recent["close"] < s - BREAK_BUFFER)
+                (recent["close"].shift(1) >= lv)
+                & (recent["close"] < lv - BREAK_BUFFER)
             ).any()
 
             if (
                 broke
-                and prev.close < s - BREAK_BUFFER
-                and c.high >= s - TOUCH
-                and c.high <= s + TOUCH
-                and c.close < s
+                and prev.close < lv - BREAK_BUFFER
+                and c.high >= lv - TOUCH
+                and c.high <= lv + TOUCH
+                and c.close < lv
                 and c.close < c.open
             ):
-                return (
-                    "SELL",
-                    c.close,
-                    s,
-                    "Qırılma + retest + M5 təsdiqi",
-                )
+                return ("SELL", c.close, lv, "Qırılma + retest + M5 təsdiqi")
 
-    if bias == "BUY":
-        for r in res:
+    if side == "BUY":
+        for lv in res:
             broke = (
-                (recent["close"].shift(1) <= r)
-                & (recent["close"] > r + BREAK_BUFFER)
+                (recent["close"].shift(1) <= lv)
+                & (recent["close"] > lv + BREAK_BUFFER)
             ).any()
 
             if (
                 broke
-                and prev.close > r + BREAK_BUFFER
-                and c.low <= r + TOUCH
-                and c.low >= r - TOUCH
-                and c.close > r
+                and prev.close > lv + BREAK_BUFFER
+                and c.low <= lv + TOUCH
+                and c.low >= lv - TOUCH
+                and c.close > lv
                 and c.close > c.open
             ):
-                return (
-                    "BUY",
-                    c.close,
-                    r,
-                    "Qırılma + retest + M5 təsdiqi",
-                )
+                return ("BUY", c.close, lv, "Qırılma + retest + M5 təsdiqi")
 
     return None
 
