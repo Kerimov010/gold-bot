@@ -175,7 +175,7 @@
   }
  ],
  "next_plan": 10,
- "last_report": "2026-12-02 19:00:00",
+ "last_report": "2026-12-02 19:30:00",
  "last_plan_ts": "2026-12-02 19:10:00",
  "last_chart": "2026-12-02 16:00:00",
  "sent": [
@@ -473,6 +473,11 @@
    "ts": "2026-12-02 19:15:45",
    "kind": "photo",
    "text": "📋 HAZIRLIQ #P9 | GOLD — BUY\n⏳ Hələ girmə: qiymət 3653.90-ə enib yaşıl şamla bağlananda \"GİR\" yazacam.\nHazırkı: 3661.00 | Ləğv: 3648.90 keçilərsə\nSL 3645.00 | TP1 3660.80 | TP2 3667.00\nBal: Güclü (7/10) | Plan 2 saat qüvvədədir."
+  },
+  {
+   "ts": "2026-12-02 19:35:34",
+   "kind": "text",
+   "text": "📊 GOLD 19:30 UTC | 3663.68\nBias: NEYTRAL | M5↑ M15↑ H1↑ H4↔\n👉 Plan #P9 BUY: 3653.90 zonası gözlənilir.\nQərar nöqtəsi 3689.1 | Müqavimət 3667.5(×4), 3677.5(×12) | Dəstək 3660.1(×4), 3656.8(×6)"
   }
  ],
  "plan_cancel": {
