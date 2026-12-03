@@ -809,6 +809,11 @@
    "ts": "2026-12-03 19:00:53",
    "kind": "text",
    "text": "📍 Qiymət SELL ZONE-a çatdı: 3757.88 (qiymət 3756.08).\n✅ GİR: M5 şam qırmızı olub 3757.88-dən aşağı bağlananda.\n⛔ GİRMƏ: M5 şam 3762.68-dən yuxarı bağlanarsa.\nSL 3765.88 | TP1 3751.68 | TP2 3744.58"
+  },
+  {
+   "ts": "2026-12-03 19:05:33",
+   "kind": "text",
+   "text": "📊 GOLD 19:00 UTC | 3758.38 | Bias: NEYTRAL | M5↑ M15↑ H1↑ H4↑\nAktiv zonalar:\n🔴 SELL 3757.88 | SL 3765.88 | TP1 3751.68 | TP2 3744.58\n🟢 BUY 3742.38 | SL 3734.38 | TP1 3748.58 | TP2 3755.68\n👉 Zonaya çatana qədər gözlə, şərtlər ödənəndə qərarı özün ver."
   }
  ],
  "plan_cancel": {
@@ -854,5 +859,5 @@
   "BUY:3742": "2026-12-03 16:10:00",
   "BUY:3758": "2026-12-03 16:25:00"
  },
- "last_zone_status": "2026-12-03 18:30:00"
+ "last_zone_status": "2026-12-03 19:00:00"
 }
