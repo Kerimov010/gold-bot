@@ -794,6 +794,11 @@
    "ts": "2026-12-03 17:40:38",
    "kind": "text",
    "text": "⛔ ZONA LƏĞV OLUNDU\nSELL ZONE 3742.38\nSəbəb: M5 şam 17:35 UTC-də 3747.18-dən yuxarı bağlandı.\nBu zonadan girmə."
+  },
+  {
+   "ts": "2026-12-03 18:05:32",
+   "kind": "text",
+   "text": "📊 GOLD 18:00 UTC | 3750.90 | Bias: NEYTRAL | M5↔ M15↑ H1↑ H4↑\nAktiv zonalar:\n🔴 SELL 3757.88 | SL 3765.88 | TP1 3751.68 | TP2 3744.58\n🟢 BUY 3742.38 | SL 3734.38 | TP1 3748.58 | TP2 3755.68\n👉 Zonaya çatana qədər gözlə, şərtlər ödənəndə qərarı özün ver."
   }
  ],
  "plan_cancel": {
@@ -839,5 +844,5 @@
   "BUY:3742": "2026-12-03 16:10:00",
   "BUY:3758": "2026-12-03 16:25:00"
  },
- "last_zone_status": "2026-12-03 17:30:00"
+ "last_zone_status": "2026-12-03 18:00:00"
 }
