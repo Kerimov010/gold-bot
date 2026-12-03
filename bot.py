@@ -97,7 +97,7 @@ _MODES = {
     ),
 }
 globals().update(_MODES[PROFILE])
-BOT_VERSION = "r4-2026-12-02"
+BOT_VERSION = "r5-zona-2026-12-02"
 
 if os.environ.get("MIN_SCORE"):
     MIN_SCORE = int(os.environ["MIN_SCORE"])
@@ -1164,6 +1164,7 @@ def analyze(full):
         "sweep": detect_sweep(full, levels, pools),
         "zmap": zmap,
         "risk": risk_dists(full),
+        "levels": levels,
     }
 
 
@@ -1547,7 +1548,7 @@ def make_plan(df, ana):
     return None
 
 
-def make_chart_pro(df, ana, side=None, entry=None, zone=None, title="", count=120, risk=None):
+def make_chart_pro(df, ana, side=None, entry=None, zone=None, title="", count=120, risk=None, entry_label="Giriş"):
     d = df.iloc[-count:]
     n = len(d)
     allc = df["close"]
@@ -1619,7 +1620,7 @@ def make_chart_pro(df, ana, side=None, entry=None, zone=None, title="", count=12
         ax.fill_between([n - 30, n + 12], sl, entry, color="#ff5252", alpha=0.15)
         ax.fill_between([n - 30, n + 12], entry, tp2, color="#00e676", alpha=0.12)
         for y, col, ls, txt in (
-            (entry, "#58a6ff", "-", "Giriş " + format(entry, ".2f")),
+            (entry, "#58a6ff", "-", entry_label + " " + format(entry, ".2f")),
             (sl, "#ff5252", "-", "SL " + format(sl, ".2f")),
             (tp1, "#00e676", "-", "TP1 " + format(tp1, ".2f")),
             (tp2, "#00e676", "--", "TP2 " + format(tp2, ".2f")),
@@ -2063,6 +2064,251 @@ def process_pending(df, state, ana, block_reason=None):
     state["pending"] = still
 
 
+# ---------------- ZONA REJİMİ: bot giriş əmri vermir, BUY/SELL zonalarını göstərir ----------------
+ZONE_ONLY = os.environ.get("ZONE_ONLY", "1") != "0"
+ZONE_NEAR = 15.0            # qiymətdən bu qədər yaxın zonalar elan olunur
+ZONE_ALERT_DIST = 1.5       # qiymət zonaya bu qədər yaxınlaşanda xəbər verilir
+ZONE_EXPIRE_HOURS = 6       # zona bu müddətdən sonra köhnəlir
+ZONE_RUNAWAY = 30.0         # qiymət zonadan bu qədər uzaqlaşsa zona aktiv sayılmır
+ZONE_MAX_PER_SIDE = 2
+ZONE_REPEAT_MIN = 120       # ləğv olunan zona eyni qiymətdə bu müddət ərzində təkrar elan edilmir
+ZONE_STATUS_EVERY_MIN = 30
+
+
+def zone_risk(ana, side, z):
+    # SL ATR-dan, TP1/TP2 real səviyyələrə uyğun
+    base = ana["risk"]
+    sl, tp1, tp2 = base["sl"], base["tp1"], base["tp2"]
+    lv = [
+        l for l in ana["levels"]
+        if l["strength"] >= 3 and ((l["price"] > z + 1.0) if side == "BUY" else (l["price"] < z - 1.0))
+    ]
+    L = min(lv, key=lambda l: abs(l["price"] - z)) if lv else None
+
+    if L is not None:
+        cap = abs(L["price"] - z) - LEVEL_BUFFER
+        if cap < tp2:
+            if cap >= tp1 * 1.2:
+                tp2 = round(cap, 1)
+            else:
+                tp1 = round(max(cap, 0.0), 1)
+                tp2 = tp1
+
+    return {"sl": sl, "tp1": tp1, "tp2": tp2}
+
+
+def zone_score(ana, side, lvl, risk):
+    tr = ana["trends"]
+    opp = "SELL" if side == "BUY" else "BUY"
+    t = sum(1 for k in ("M15", "H1", "H4") if tr[k] == side) - sum(1 for k in ("H1", "H4") if tr[k] == opp)
+    trend = max(0, min(3, t))
+    stren = 2 if lvl["strength"] >= 5 else 1
+    fresh = 1 if lvl.get("fresh") else 0
+    room = 2 if risk["tp2"] >= ana["risk"]["tp2"] - 0.05 else 1
+    conf = 1 if ana["zmap"]["bias"] == side else 0
+    pool = ana.get("liq_below" if side == "BUY" else "liq_above")
+    pl = 1 if (pool and abs(pool - lvl["price"]) <= 2.0) else 0
+    return max(0, min(10, trend + stren + fresh + room + conf + pl))
+
+
+def build_zones(ana):
+    price = ana["price"]
+    out = []
+
+    for lvl in ana["levels"]:
+        if lvl["strength"] < 3:
+            continue
+
+        z = float(lvl["price"])
+        if z < price - 1.0:
+            side = "BUY"
+        elif z > price + 1.0:
+            side = "SELL"
+        else:
+            continue
+
+        if abs(z - price) > ZONE_NEAR:
+            continue
+
+        risk = zone_risk(ana, side, z)
+        if not rr_ok(risk):
+            continue
+
+        sc = zone_score(ana, side, lvl, risk)
+        if sc < MIN_SCORE:
+            continue
+
+        d = 1 if side == "BUY" else -1
+        inval_d = max(2.0, 0.6 * risk["sl"])
+        out.append({
+            "side": side,
+            "price": round(z, 2),
+            "sl": round(z - d * risk["sl"], 2),
+            "tp1": round(z + d * risk["tp1"], 2),
+            "tp2": round(z + d * risk["tp2"], 2),
+            "sl_d": float(risk["sl"]),
+            "inval": round(z - d * inval_d, 2),
+            "score": int(sc),
+            "fresh": bool(lvl.get("fresh")),
+            "touches": int(lvl.get("touches", 0)),
+            "key": f"{side}:{int(round(z / 2.0) * 2)}",
+        })
+
+    picked = []
+    for side in ("BUY", "SELL"):
+        zs = sorted((z for z in out if z["side"] == side), key=lambda z: abs(z["price"] - price))
+        picked += zs[:ZONE_MAX_PER_SIDE]
+
+    return picked
+
+
+def zone_name(zn):
+    return "BUY ZONE" if zn["side"] == "BUY" else "SELL ZONE"
+
+
+def zone_message(zn, ana):
+    buy = zn["side"] == "BUY"
+    head = ("🟢 " if buy else "🔴 ") + zone_name(zn)
+    move = "enib" if buy else "çıxıb"
+    col = "yaşıl" if buy else "qırmızı"
+    above = "yuxarı" if buy else "aşağı"
+    beyond = "aşağı" if buy else "yuxarı"
+    tag = "fresh (toxunulmayıb)" if zn["fresh"] else f"{zn['touches']} dəfə toxunulub"
+
+    txt = (
+        f"{head}\n"
+        f"{zn['price']:.2f}\n"
+        f"SL\n{zn['sl']:.2f}\n"
+        f"TP1\n{zn['tp1']:.2f}\n"
+        f"TP2\n{zn['tp2']:.2f}\n\n"
+        f"Bal: {score_grade(zn['score'])} ({zn['score']}/10) | {tag}\n"
+        f"✅ GİR: qiymət bu zonaya {move}, M5 şam {col} olub {zn['price']:.2f}-dən {above} bağlananda.\n"
+        f"⛔ GİRMƏ: M5 şam {zn['inval']:.2f}-dən {beyond} bağlanarsa (zona ləğv olur), "
+        f"xəbər vaxtı, kəskin sıçrayış, ya da qiymət zonadan {MAX_PRICE_DRIFT:.1f}$-dan çox uzaqlaşıbsa."
+    )
+
+    opp = "SELL" if buy else "BUY"
+    if ana["zmap"]["bias"] == opp:
+        txt += "\n⚠️ Bias əks tərəfdədir: yalnız M5 və M15 də təsdiq verəndə."
+
+    return txt + "\nBu giriş əmri deyil, zonadır. Qərar səndədir."
+
+
+def zone_cancel_message(zn, reason):
+    return (
+        f"⛔ ZONA LƏĞV OLUNDU\n"
+        f"{zone_name(zn)} {zn['price']:.2f}\n"
+        f"Səbəb: {reason}.\n"
+        f"Bu zonadan girmə."
+    )
+
+
+def update_zones(state, df, ana, t, allow_new=True):
+    zones = state.setdefault("zones", [])
+    seen = state.setdefault("zone_seen", {})
+    price = ana["price"]
+    last = df.iloc[-1]
+    keep = []
+
+    for zn in zones:
+        zt = pd.Timestamp(zn["ts"])
+        after = df[df.index > zt]
+        buy = zn["side"] == "BUY"
+        reason = None
+
+        if len(after):
+            hit = (after["close"] < zn["inval"]) if buy else (after["close"] > zn["inval"])
+            if hit.any():
+                bt = after.index[hit][0]
+                reason = (
+                    f"M5 şam {bt.strftime('%H:%M')} UTC-də {zn['inval']:.2f}-dən "
+                    f"{'aşağı' if buy else 'yuxarı'} bağlandı{lag_text(bt)}"
+                )
+
+        if reason is None and (t - zt) > pd.Timedelta(hours=ZONE_EXPIRE_HOURS):
+            reason = f"{ZONE_EXPIRE_HOURS} saat keçdi, zona köhnəldi"
+
+        if reason is None and abs(price - zn["price"]) > ZONE_RUNAWAY:
+            reason = "qiymət zonadan çox uzaqlaşdı"
+
+        if reason:
+            send(zone_cancel_message(zn, reason))
+            seen[zn["key"]] = str(t)
+            continue
+
+        if allow_new and not zn.get("touched"):
+            touched = (float(last.low) - ZONE_ALERT_DIST <= zn["price"] <= float(last.high) + ZONE_ALERT_DIST)
+            if touched:
+                send(
+                    f"📍 Qiymət {zone_name(zn)}-a çatdı: {zn['price']:.2f} (qiymət {price:.2f}).\n"
+                    f"✅ GİR: M5 şam {'yaşıl' if buy else 'qırmızı'} olub {zn['price']:.2f}-dən "
+                    f"{'yuxarı' if buy else 'aşağı'} bağlananda.\n"
+                    f"⛔ GİRMƏ: M5 şam {zn['inval']:.2f}-dən {'aşağı' if buy else 'yuxarı'} bağlanarsa.\n"
+                    f"SL {zn['sl']:.2f} | TP1 {zn['tp1']:.2f} | TP2 {zn['tp2']:.2f}"
+                )
+                zn["touched"] = True
+
+        keep.append(zn)
+
+    if allow_new:
+        active = {z["key"] for z in keep}
+        for c in build_zones(ana):
+            if c["key"] in active:
+                continue
+
+            ls = seen.get(c["key"])
+            if ls and (t - pd.Timestamp(ls)) < pd.Timedelta(minutes=ZONE_REPEAT_MIN):
+                continue
+
+            if sum(1 for z in keep if z["side"] == c["side"]) >= ZONE_MAX_PER_SIDE:
+                continue
+
+            text = zone_message(c, ana)
+            risk = {"sl": c["sl_d"], "tp1": abs(c["tp1"] - c["price"]), "tp2": abs(c["tp2"] - c["price"])}
+            try:
+                send_photo(
+                    make_chart_pro(df, ana, side=c["side"], entry=c["price"], zone=c["price"],
+                                   title=zone_name(c), risk=risk, entry_label="Zona"),
+                    text,
+                )
+            except Exception as e:
+                print("Zona şəkli göndərilmədi:", e)
+                send(text)
+
+            c["ts"] = str(t)
+            c["touched"] = False
+            seen[c["key"]] = str(t)
+            keep.append(c)
+
+    state["zones"] = keep
+
+
+def maybe_zone_status(state, ana, t):
+    lr = state.get("last_zone_status")
+    if lr and (t - pd.Timestamp(lr)) < pd.Timedelta(minutes=ZONE_STATUS_EVERY_MIN):
+        return
+
+    zs = state.get("zones", [])
+    word = {"BUY": "BUY", "SELL": "SELL", "NEUTRAL": "NEYTRAL"}[ana["zmap"]["bias"]]
+    tr = " ".join(f"{k}{ARROW[ana['trends'][k]]}" for k in ("M5", "M15", "H1", "H4"))
+
+    txt = f"📊 GOLD {t.strftime('%H:%M')} UTC | {ana['price']:.2f} | Bias: {word} | {tr}\n"
+
+    if zs:
+        txt += "Aktiv zonalar:\n"
+        for z in sorted(zs, key=lambda z: -z["price"]):
+            txt += (
+                f"{'🟢 BUY' if z['side'] == 'BUY' else '🔴 SELL'} {z['price']:.2f} | "
+                f"SL {z['sl']:.2f} | TP1 {z['tp1']:.2f} | TP2 {z['tp2']:.2f}\n"
+            )
+        txt += "👉 Zonaya çatana qədər gözlə, şərtlər ödənəndə qərarı özün ver."
+    else:
+        txt += "Aktiv zona yoxdur. 👉 Gözlə."
+
+    send(txt)
+    state["last_zone_status"] = str(t)
+
+
 def _run(state):
     full, now, src = get_m5()
     df = full.iloc[-1500:]
@@ -2078,7 +2324,7 @@ def _run(state):
     process_open(df, state)
 
     today = t.strftime("%Y-%m-%d")
-    if t.hour >= DAILY_REPORT_HOUR and not weekend(t) and state.get("last_daily") != today:
+    if (not ZONE_ONLY) and t.hour >= DAILY_REPORT_HOUR and not weekend(t) and state.get("last_daily") != today:
         if state["closed"] or state["open"]:
             send(daily_report(state, t))
         state["last_daily"] = today
@@ -2095,6 +2341,20 @@ def _run(state):
 
     news = news_block(t + pd.Timedelta(minutes=5))
     quiet = in_blackout(t)
+
+    if ZONE_ONLY:
+        # giriş əmri yoxdur: yalnız BUY/SELL zonaları, SL, TP1, TP2 və zonanın ləğvi
+        state["pending"] = []
+        if ana:
+            allow_new = not (news or quiet or closed_ago > FRESH_ENTRY_MIN)
+            update_zones(state, df, ana, t, allow_new)
+            if allow_new:
+                maybe_zone_status(state, ana, t)
+            else:
+                print("Yeni zona elan edilmir (xəbər, qeyri-işlək seans və ya köhnə məlumat).")
+        else:
+            print("Analiz yoxdur.")
+        return
 
     halt_reason, halt_key = risk_halt(state, t)
     if halt_reason and state.get("halt_key") != halt_key:
@@ -2259,7 +2519,8 @@ def run_replay(days=10):
 
     STATS["raw"] = 0
     STATS["block"].clear()
-    keep = {k: g[k] for k in ("send", "send_photo", "live_price", "get_m5", "make_chart_pro", "REPORT_EVERY_MIN")}
+    keep = {k: g[k] for k in ("send", "send_photo", "live_price", "get_m5", "make_chart_pro", "REPORT_EVERY_MIN", "ZONE_ONLY")}
+    g["ZONE_ONLY"] = False   # təkrar test giriş məntiqini yoxlayır (canlı bot zona rejimindədir)
     real_send = keep["send"]
     state = {"next_id": 1, "open": [], "closed": [], "pending": [], "next_plan": 1}
     cur = {"i": 0, "t": None}
