@@ -749,27 +749,17 @@
    "ts": "2026-12-03 16:15:41",
    "kind": "photo",
    "text": "🟢 BUY ZONE\n3742.38\nSL\n3734.38\nTP1\n3748.58\nTP2\n3755.68\n\nBal: Güclü (6/10) | 5 dəfə toxunulub\n✅ GİR: qiymət bu zonaya enib, M5 şam yaşıl olub 3742.38-dən yuxarı bağlananda.\n⛔ GİRMƏ: M5 şam 3737.58-dən aşağı bağlanarsa (zona ləğv olur), xəbər vaxtı, kəskin sıçrayış, ya da qiymət zonadan 2.5$-dan çox uzaqlaşıbsa.\nBu giriş əmri deyil, zonadır. Qərar səndədir."
+  },
+  {
+   "ts": "2026-12-03 16:30:54",
+   "kind": "text",
+   "text": "⛔ ZONA LƏĞV OLUNDU\nBUY ZONE 3757.88\nSəbəb: M5 şam 16:25 UTC-də 3753.08-dən aşağı bağlandı.\nBu zonadan girmə."
   }
  ],
  "plan_cancel": {
   "2026-12-02": 4
  },
  "zones": [
-  {
-   "side": "BUY",
-   "price": 3757.88,
-   "sl": 3749.88,
-   "tp1": 3764.08,
-   "tp2": 3771.18,
-   "sl_d": 8.0,
-   "inval": 3753.08,
-   "score": 8,
-   "fresh": false,
-   "touches": 6,
-   "key": "BUY:3758",
-   "ts": "2026-12-03 16:00:00",
-   "touched": true
-  },
   {
    "side": "BUY",
    "price": 3742.38,
@@ -792,7 +782,7 @@
   "SELL:3742": "2026-12-03 12:20:00",
   "SELL:3758": "2026-12-03 14:35:00",
   "BUY:3742": "2026-12-03 16:10:00",
-  "BUY:3758": "2026-12-03 16:00:00"
+  "BUY:3758": "2026-12-03 16:25:00"
  },
  "last_zone_status": "2026-12-03 16:00:00"
 }
