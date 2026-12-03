@@ -17,7 +17,8 @@ TD_KEY = os.environ.get("TD_API_KEY", "")
 
 SL, TP1, TP2 = 9.0, 7.0, 15.0
 SL_ATR_MULT = 1.5          # YENİ: SL = M15 ATR(14) × bu əmsal (SL_MODE=FIXED ilə köhnə 9$)
-SL_MIN, SL_MAX = 6.0, 14.0
+SL_MIN = 6.0
+SL_MAX = float(os.environ.get("SL_MAX", "8.0"))   # siqnalda SL məsafəsi ən çox bu qədər dollar
 TOUCH = 3.0
 CLUSTER = 4.0
 BREAK_BUFFER = 1.0
@@ -97,7 +98,7 @@ _MODES = {
     ),
 }
 globals().update(_MODES[PROFILE])
-BOT_VERSION = "r5-zona-2026-12-02"
+BOT_VERSION = "r6-zona-sl8-2026-12-03"
 
 if os.environ.get("MIN_SCORE"):
     MIN_SCORE = int(os.environ["MIN_SCORE"])
