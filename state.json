@@ -559,12 +559,40 @@
    "ts": "2026-12-03 09:35:32",
    "kind": "text",
    "text": "📊 GOLD 09:30 UTC | 3663.77 | Bias: NEYTRAL | M5↓ M15↑ H1↑ H4↑\nAktiv zona yoxdur. 👉 Gözlə."
+  },
+  {
+   "ts": "2026-12-03 10:05:38",
+   "kind": "photo",
+   "text": "🟢 BUY ZONE\n3703.37\nSL\n3689.37\nTP1\n3714.27\nTP2\n3718.67\n\nBal: Güclü (7/10) | 1 dəfə toxunulub\n✅ GİR: qiymət bu zonaya enib, M5 şam yaşıl olub 3703.37-dən yuxarı bağlananda.\n⛔ GİRMƏ: M5 şam 3694.97-dən aşağı bağlanarsa (zona ləğv olur), xəbər vaxtı, kəskin sıçrayış, ya da qiymət zonadan 2.5$-dan çox uzaqlaşıbsa.\nBu giriş əmri deyil, zonadır. Qərar səndədir."
+  },
+  {
+   "ts": "2026-12-03 10:05:39",
+   "kind": "text",
+   "text": "📊 GOLD 10:00 UTC | 3714.47 | Bias: BUY | M5↑ M15↑ H1↑ H4↑\nAktiv zonalar:\n🟢 BUY 3703.37 | SL 3689.37 | TP1 3714.27 | TP2 3718.67\n👉 Zonaya çatana qədər gözlə, şərtlər ödənəndə qərarı özün ver."
   }
  ],
  "plan_cancel": {
   "2026-12-02": 4
  },
- "zones": [],
- "zone_seen": {},
- "last_zone_status": "2026-12-03 09:30:00"
+ "zones": [
+  {
+   "side": "BUY",
+   "price": 3703.37,
+   "sl": 3689.37,
+   "tp1": 3714.27,
+   "tp2": 3718.67,
+   "sl_d": 14.0,
+   "inval": 3694.97,
+   "score": 7,
+   "fresh": false,
+   "touches": 1,
+   "key": "BUY:3704",
+   "ts": "2026-12-03 10:00:00",
+   "touched": false
+  }
+ ],
+ "zone_seen": {
+  "BUY:3704": "2026-12-03 10:00:00"
+ },
+ "last_zone_status": "2026-12-03 10:00:00"
 }
