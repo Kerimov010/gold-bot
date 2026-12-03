@@ -854,6 +854,11 @@
    "ts": "2026-12-03 20:35:35",
    "kind": "text",
    "text": "📊 GOLD 20:30 UTC | 3749.36 | Bias: NEYTRAL | M5↑ M15↑ H1↑ H4↑\nAktiv zonalar:\n🔴 SELL 3776.15 | SL 3784.15 | TP1 3769.95 | TP2 3762.85\n🟢 BUY 3742.38 | SL 3734.38 | TP1 3748.58 | TP2 3755.68\n👉 Zonaya çatana qədər gözlə, şərtlər ödənəndə qərarı özün ver."
+  },
+  {
+   "ts": "2026-12-03 20:55:32",
+   "kind": "text",
+   "text": "⛔ ZONA LƏĞV OLUNDU\nSELL ZONE 3776.15\nSəbəb: qiymət zonadan çox uzaqlaşdı.\nBu zonadan girmə."
   }
  ],
  "plan_cancel": {
@@ -874,21 +879,6 @@
    "key": "BUY:3742",
    "ts": "2026-12-03 16:10:00",
    "touched": true
-  },
-  {
-   "side": "SELL",
-   "price": 3776.15,
-   "sl": 3784.15,
-   "tp1": 3769.95,
-   "tp2": 3762.85,
-   "sl_d": 8.0,
-   "inval": 3780.95,
-   "score": 5,
-   "fresh": true,
-   "touches": 0,
-   "key": "SELL:3776",
-   "ts": "2026-12-03 19:05:00",
-   "touched": false
   }
  ],
  "zone_seen": {
@@ -898,7 +888,7 @@
   "SELL:3758": "2026-12-03 19:05:00",
   "BUY:3742": "2026-12-03 16:10:00",
   "BUY:3758": "2026-12-03 20:20:00",
-  "SELL:3776": "2026-12-03 19:05:00"
+  "SELL:3776": "2026-12-03 20:50:00"
  },
  "last_zone_status": "2026-12-03 20:30:00"
 }
