@@ -814,6 +814,21 @@
    "ts": "2026-12-03 19:05:33",
    "kind": "text",
    "text": "📊 GOLD 19:00 UTC | 3758.38 | Bias: NEYTRAL | M5↑ M15↑ H1↑ H4↑\nAktiv zonalar:\n🔴 SELL 3757.88 | SL 3765.88 | TP1 3751.68 | TP2 3744.58\n🟢 BUY 3742.38 | SL 3734.38 | TP1 3748.58 | TP2 3755.68\n👉 Zonaya çatana qədər gözlə, şərtlər ödənəndə qərarı özün ver."
+  },
+  {
+   "ts": "2026-12-03 19:10:39",
+   "kind": "text",
+   "text": "⛔ ZONA LƏĞV OLUNDU\nSELL ZONE 3757.88\nSəbəb: M5 şam 19:05 UTC-də 3762.68-dən yuxarı bağlandı.\nBu zonadan girmə."
+  },
+  {
+   "ts": "2026-12-03 19:10:41",
+   "kind": "photo",
+   "text": "🟢 BUY ZONE\n3757.88\nSL\n3749.88\nTP1\n3764.08\nTP2\n3771.18\n\nBal: Çox güclü (8/10) | 8 dəfə toxunulub\n✅ GİR: qiymət bu zonaya enib, M5 şam yaşıl olub 3757.88-dən yuxarı bağlananda.\n⛔ GİRMƏ: M5 şam 3753.08-dən aşağı bağlanarsa (zona ləğv olur), xəbər vaxtı, kəskin sıçrayış, ya da qiymət zonadan 2.5$-dan çox uzaqlaşıbsa.\nBu giriş əmri deyil, zonadır. Qərar səndədir."
+  },
+  {
+   "ts": "2026-12-03 19:10:42",
+   "kind": "photo",
+   "text": "🔴 SELL ZONE\n3776.15\nSL\n3784.15\nTP1\n3769.95\nTP2\n3762.85\n\nBal: Normal (5/10) | fresh (toxunulmayıb)\n✅ GİR: qiymət bu zonaya çıxıb, M5 şam qırmızı olub 3776.15-dən aşağı bağlananda.\n⛔ GİRMƏ: M5 şam 3780.95-dən yuxarı bağlanarsa (zona ləğv olur), xəbər vaxtı, kəskin sıçrayış, ya da qiymət zonadan 2.5$-dan çox uzaqlaşıbsa.\n⚠️ Bias əks tərəfdədir: yalnız M5 və M15 də təsdiq verəndə.\nBu giriş əmri deyil, zonadır. Qərar səndədir."
   }
  ],
  "plan_cancel": {
@@ -836,28 +851,44 @@
    "touched": true
   },
   {
-   "side": "SELL",
+   "side": "BUY",
    "price": 3757.88,
-   "sl": 3765.88,
-   "tp1": 3751.68,
-   "tp2": 3744.58,
+   "sl": 3749.88,
+   "tp1": 3764.08,
+   "tp2": 3771.18,
    "sl_d": 8.0,
-   "inval": 3762.68,
-   "score": 5,
+   "inval": 3753.08,
+   "score": 8,
    "fresh": false,
-   "touches": 7,
-   "key": "SELL:3758",
-   "ts": "2026-12-03 16:35:00",
-   "touched": true
+   "touches": 8,
+   "key": "BUY:3758",
+   "ts": "2026-12-03 19:05:00",
+   "touched": false
+  },
+  {
+   "side": "SELL",
+   "price": 3776.15,
+   "sl": 3784.15,
+   "tp1": 3769.95,
+   "tp2": 3762.85,
+   "sl_d": 8.0,
+   "inval": 3780.95,
+   "score": 5,
+   "fresh": true,
+   "touches": 0,
+   "key": "SELL:3776",
+   "ts": "2026-12-03 19:05:00",
+   "touched": false
   }
  ],
  "zone_seen": {
   "BUY:3704": "2026-12-03 10:50:00",
   "BUY:3720": "2026-12-03 12:20:00",
   "SELL:3742": "2026-12-03 17:35:00",
-  "SELL:3758": "2026-12-03 16:35:00",
+  "SELL:3758": "2026-12-03 19:05:00",
   "BUY:3742": "2026-12-03 16:10:00",
-  "BUY:3758": "2026-12-03 16:25:00"
+  "BUY:3758": "2026-12-03 19:05:00",
+  "SELL:3776": "2026-12-03 19:05:00"
  },
  "last_zone_status": "2026-12-03 19:00:00"
 }
