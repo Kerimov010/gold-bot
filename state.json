@@ -539,6 +539,11 @@
    "ts": "2026-12-03 07:35:33",
    "kind": "text",
    "text": "📊 GOLD 07:30 UTC | 3663.55 | Bias: NEYTRAL | M5↑ M15↑ H1↑ H4↑\nAktiv zona yoxdur. 👉 Gözlə."
+  },
+  {
+   "ts": "2026-12-03 08:05:34",
+   "kind": "text",
+   "text": "📊 GOLD 08:00 UTC | 3661.87 | Bias: NEYTRAL | M5↑ M15↑ H1↑ H4↑\nAktiv zona yoxdur. 👉 Gözlə."
   }
  ],
  "plan_cancel": {
@@ -546,5 +551,5 @@
  },
  "zones": [],
  "zone_seen": {},
- "last_zone_status": "2026-12-03 07:30:00"
+ "last_zone_status": "2026-12-03 08:00:00"
 }
