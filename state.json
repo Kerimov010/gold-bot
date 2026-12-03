@@ -499,11 +499,17 @@
    "ts": "2026-12-02 21:35:48",
    "kind": "text",
    "text": "📊 GOLD 21:30 UTC | 3660.61\nBias: NEYTRAL | M5↑ M15↑ H1↑ H4↔\n👉 Girmə: bias aydın deyil.\nQərar nöqtəsi 3689.1 | Müqavimət 3667.5(×4), 3677.5(×12) | Dəstək 3656.8(×6), 3654.5(×9)"
+  },
+  {
+   "ts": "2026-12-03 04:05:38",
+   "kind": "text",
+   "text": "📊 GOLD 04:00 UTC | 3664.81 | Bias: NEYTRAL | M5↑ M15↑ H1↑ H4↑\nAktiv zona yoxdur. 👉 Gözlə."
   }
  ],
  "plan_cancel": {
   "2026-12-02": 4
  },
  "zones": [],
- "zone_seen": {}
+ "zone_seen": {},
+ "last_zone_status": "2026-12-03 04:00:00"
 }
