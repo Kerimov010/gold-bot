@@ -689,6 +689,11 @@
    "ts": "2026-12-03 13:50:40",
    "kind": "photo",
    "text": "🔴 SELL ZONE\n3757.88\nSL\n3765.88\nTP1\n3751.68\nTP2\n3744.58\n\nBal: Normal (5/10) | 4 dəfə toxunulub\n✅ GİR: qiymət bu zonaya çıxıb, M5 şam qırmızı olub 3757.88-dən aşağı bağlananda.\n⛔ GİRMƏ: M5 şam 3762.68-dən yuxarı bağlanarsa (zona ləğv olur), xəbər vaxtı, kəskin sıçrayış, ya da qiymət zonadan 2.5$-dan çox uzaqlaşıbsa.\nBu giriş əmri deyil, zonadır. Qərar səndədir."
+  },
+  {
+   "ts": "2026-12-03 13:55:34",
+   "kind": "text",
+   "text": "📍 Qiymət SELL ZONE-a çatdı: 3757.88 (qiymət 3762.32).\n✅ GİR: M5 şam qırmızı olub 3757.88-dən aşağı bağlananda.\n⛔ GİRMƏ: M5 şam 3762.68-dən yuxarı bağlanarsa.\nSL 3765.88 | TP1 3751.68 | TP2 3744.58"
   }
  ],
  "plan_cancel": {
@@ -723,7 +728,7 @@
    "touches": 4,
    "key": "SELL:3758",
    "ts": "2026-12-03 13:45:00",
-   "touched": false
+   "touched": true
   }
  ],
  "zone_seen": {
