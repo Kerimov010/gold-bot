@@ -884,47 +884,26 @@
    "ts": "2026-12-03 21:45:40",
    "kind": "photo",
    "text": "🟢 BUY ZONE\n3719.19\nSL\n3711.19\nTP1\n3725.39\nTP2\n3732.49\n\nBal: Güclü (7/10) | 7 dəfə toxunulub\n✅ GİR: qiymət bu zonaya enib, M5 şam yaşıl olub 3719.19-dən yuxarı bağlananda.\n⛔ GİRMƏ: M5 şam 3714.39-dən aşağı bağlanarsa (zona ləğv olur), xəbər vaxtı, kəskin sıçrayış, ya da qiymət zonadan 2.5$-dan çox uzaqlaşıbsa.\nBu giriş əmri deyil, zonadır. Qərar səndədir."
+  },
+  {
+   "ts": "2026-12-04 01:05:32",
+   "kind": "text",
+   "text": "⛔ ZONA LƏĞV OLUNDU\nSELL ZONE 3742.38\nSəbəb: M5 şam 01:00 UTC-də 3747.18-dən yuxarı bağlandı.\nBu zonadan girmə."
+  },
+  {
+   "ts": "2026-12-04 01:05:33",
+   "kind": "text",
+   "text": "⛔ ZONA LƏĞV OLUNDU\nBUY ZONE 3719.19\nSəbəb: qiymət zonadan çox uzaqlaşdı.\nBu zonadan girmə."
   }
  ],
  "plan_cancel": {
   "2026-12-02": 4
  },
- "zones": [
-  {
-   "side": "SELL",
-   "price": 3742.38,
-   "sl": 3750.38,
-   "tp1": 3736.18,
-   "tp2": 3729.08,
-   "sl_d": 8.0,
-   "inval": 3747.18,
-   "score": 4,
-   "fresh": false,
-   "touches": 9,
-   "key": "SELL:3742",
-   "ts": "2026-12-03 21:10:00",
-   "touched": false
-  },
-  {
-   "side": "BUY",
-   "price": 3719.19,
-   "sl": 3711.19,
-   "tp1": 3725.39,
-   "tp2": 3732.49,
-   "sl_d": 8.0,
-   "inval": 3714.39,
-   "score": 7,
-   "fresh": false,
-   "touches": 7,
-   "key": "BUY:3720",
-   "ts": "2026-12-03 21:40:00",
-   "touched": false
-  }
- ],
+ "zones": [],
  "zone_seen": {
   "BUY:3704": "2026-12-03 10:50:00",
-  "BUY:3720": "2026-12-03 21:40:00",
-  "SELL:3742": "2026-12-03 21:10:00",
+  "BUY:3720": "2026-12-04 01:00:00",
+  "SELL:3742": "2026-12-04 01:00:00",
   "SELL:3758": "2026-12-03 19:05:00",
   "BUY:3742": "2026-12-03 21:30:00",
   "BUY:3758": "2026-12-03 20:20:00",
