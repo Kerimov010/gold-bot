@@ -1157,7 +1157,7 @@
    "touches": 13,
    "key": "BUY:3742",
    "ts": "2026-12-04 16:00:00",
-   "touched": false,
+   "touched": true,
    "al_sent": false,
    "last_dec": "KEÇ"
   }
