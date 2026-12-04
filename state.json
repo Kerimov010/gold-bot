@@ -899,6 +899,11 @@
    "ts": "2026-12-04 04:05:37",
    "kind": "text",
    "text": "📊 GOLD 04:00 UTC | 3690.35 | Bias: NEYTRAL | M5↓ M15↓ H1↑ H4↑\nAktiv zona yoxdur. 👉 Gözlə."
+  },
+  {
+   "ts": "2026-12-04 04:35:33",
+   "kind": "text",
+   "text": "📊 GOLD 04:30 UTC | 3685.77 | Bias: NEYTRAL | M5↓ M15↓ H1↑ H4↑\nAktiv zona yoxdur. 👉 Gözlə."
   }
  ],
  "plan_cancel": {
@@ -914,5 +919,5 @@
   "BUY:3758": "2026-12-03 20:20:00",
   "SELL:3776": "2026-12-03 20:50:00"
  },
- "last_zone_status": "2026-12-04 04:00:00"
+ "last_zone_status": "2026-12-04 04:30:00"
 }
