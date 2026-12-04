@@ -1129,6 +1129,16 @@
    "ts": "2026-12-04 16:25:35",
    "kind": "text",
    "text": "📍 Qiymət BUY ZONE-a çatdı: 3757.88 (qiymət 3756.84).\n⏳ QƏRAR: GÖZLƏ — yaşıl M5 şam 3757.88-dən yuxarı bağlananda AL.\n🧐 Şübhəçi: volatillik yüksəkdir; zona 11 dəfə toxunulub\nSL 3749.88 | TP1 3764.08 | TP2 3771.18"
+  },
+  {
+   "ts": "2026-12-04 16:35:34",
+   "kind": "text",
+   "text": "⛔ ZONA LƏĞV OLUNDU\nBUY ZONE 3757.88\nSəbəb: M5 şam 16:30 UTC-də 3753.08-dən aşağı bağlandı.\nBu zonadan girmə."
+  },
+  {
+   "ts": "2026-12-04 16:35:34",
+   "kind": "text",
+   "text": "📊 GOLD 16:30 UTC | 3750.61 | Bias: NEYTRAL | M5↑ M15↑ H1↑ H4↑\n🔴 SELL 3776.15 | SL 3784.15 | TP1 3769.95 | TP2 3762.85 | ⛔ KEÇ\n🟢 BUY 3742.38 | SL 3734.38 | TP1 3748.58 | TP2 3752.38 | ⏳ GÖZLƏ"
   }
  ],
  "plan_cancel": {
@@ -1148,23 +1158,6 @@
    "touches": 13,
    "key": "BUY:3742",
    "ts": "2026-12-04 16:00:00",
-   "touched": true,
-   "al_sent": false,
-   "last_dec": "GÖZLƏ"
-  },
-  {
-   "side": "BUY",
-   "price": 3757.88,
-   "sl": 3749.88,
-   "tp1": 3764.08,
-   "tp2": 3771.18,
-   "sl_d": 8.0,
-   "inval": 3753.08,
-   "score": 7,
-   "fresh": false,
-   "touches": 11,
-   "key": "BUY:3758",
-   "ts": "2026-12-04 16:15:00",
    "touched": true,
    "al_sent": false,
    "last_dec": "GÖZLƏ"
@@ -1193,12 +1186,12 @@
   "SELL:3742": "2026-12-04 16:10:00",
   "SELL:3758": "2026-12-03 19:05:00",
   "BUY:3742": "2026-12-04 16:00:00",
-  "BUY:3758": "2026-12-04 16:15:00",
+  "BUY:3758": "2026-12-04 16:30:00",
   "SELL:3776": "2026-12-04 16:15:00",
   "BUY:3668": "2026-12-04 05:30:00",
   "SELL:3678": "2026-12-04 06:05:00",
   "BUY:3726": "2026-12-04 15:20:00",
   "SELL:3752": "2026-12-04 15:00:00"
  },
- "last_zone_status": "2026-12-04 16:00:00"
+ "last_zone_status": "2026-12-04 16:30:00"
 }
