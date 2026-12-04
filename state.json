@@ -1124,6 +1124,11 @@
    "ts": "2026-12-04 16:20:55",
    "kind": "photo",
    "text": "🔴 SELL ZONE 3776.15\nSL 3784.15 | TP1 3769.95 | TP2 3762.85\n📡 Scanner: güclü yüksəliş impulsu (+22.3$ / 6 şam, şam ×1.5)\n📰 Xəbər: 2 saatda vacib xəbər yoxdur (növbəti: FOMC 09.12 19:00 UTC)\n🧐 Şübhəçi: H1 və H4 əks tərəfdədir; volatillik yüksəkdir\n⛔ QƏRAR: KEÇ — H1 və H4 əks tərəfdədir; volatillik yüksəkdir"
+  },
+  {
+   "ts": "2026-12-04 16:25:35",
+   "kind": "text",
+   "text": "📍 Qiymət BUY ZONE-a çatdı: 3757.88 (qiymət 3756.84).\n⏳ QƏRAR: GÖZLƏ — yaşıl M5 şam 3757.88-dən yuxarı bağlananda AL.\n🧐 Şübhəçi: volatillik yüksəkdir; zona 11 dəfə toxunulub\nSL 3749.88 | TP1 3764.08 | TP2 3771.18"
   }
  ],
  "plan_cancel": {
@@ -1145,7 +1150,7 @@
    "ts": "2026-12-04 16:00:00",
    "touched": true,
    "al_sent": false,
-   "last_dec": "KEÇ"
+   "last_dec": "GÖZLƏ"
   },
   {
    "side": "BUY",
@@ -1160,9 +1165,9 @@
    "touches": 11,
    "key": "BUY:3758",
    "ts": "2026-12-04 16:15:00",
-   "touched": false,
+   "touched": true,
    "al_sent": false,
-   "last_dec": "KEÇ"
+   "last_dec": "GÖZLƏ"
   },
   {
    "side": "SELL",
