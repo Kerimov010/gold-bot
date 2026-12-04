@@ -929,27 +929,22 @@
    "ts": "2026-12-04 05:10:36",
    "kind": "text",
    "text": "📍 Qiymət SELL ZONE-a çatdı: 3677.27 (qiymət 3672.16).\n✅ GİR: M5 şam qırmızı olub 3677.27-dən aşağı bağlananda.\n⛔ GİRMƏ: M5 şam 3682.07-dən yuxarı bağlanarsa.\nSL 3685.27 | TP1 3671.07 | TP2 3668.67"
+  },
+  {
+   "ts": "2026-12-04 05:35:27",
+   "kind": "text",
+   "text": "⛔ ZONA LƏĞV OLUNDU\nBUY ZONE 3668.13\nSəbəb: M5 şam 05:30 UTC-də 3663.33-dən aşağı bağlandı.\nBu zonadan girmə."
+  },
+  {
+   "ts": "2026-12-04 05:35:27",
+   "kind": "text",
+   "text": "📊 GOLD 05:30 UTC | 3656.62 | Bias: BUY | M5↓ M15↓ H1↑ H4↑\nAktiv zonalar:\n🔴 SELL 3677.27 | SL 3685.27 | TP1 3671.07 | TP2 3668.67\n👉 Zonaya çatana qədər gözlə, şərtlər ödənəndə qərarı özün ver."
   }
  ],
  "plan_cancel": {
   "2026-12-02": 4
  },
  "zones": [
-  {
-   "side": "BUY",
-   "price": 3668.13,
-   "sl": 3660.13,
-   "tp1": 3674.33,
-   "tp2": 3677.03,
-   "sl_d": 8.0,
-   "inval": 3663.33,
-   "score": 6,
-   "fresh": false,
-   "touches": 10,
-   "key": "BUY:3668",
-   "ts": "2026-12-04 04:45:00",
-   "touched": true
-  },
   {
    "side": "SELL",
    "price": 3677.27,
@@ -974,8 +969,8 @@
   "BUY:3742": "2026-12-03 21:30:00",
   "BUY:3758": "2026-12-03 20:20:00",
   "SELL:3776": "2026-12-03 20:50:00",
-  "BUY:3668": "2026-12-04 04:45:00",
+  "BUY:3668": "2026-12-04 05:30:00",
   "SELL:3678": "2026-12-04 04:55:00"
  },
- "last_zone_status": "2026-12-04 05:00:00"
+ "last_zone_status": "2026-12-04 05:30:00"
 }
