@@ -98,7 +98,7 @@ _MODES = {
     ),
 }
 globals().update(_MODES[PROFILE])
-BOT_VERSION = "r6-zona-sl8-2026-12-03"
+BOT_VERSION = "r7-agentlər-2026-12-03"
 
 if os.environ.get("MIN_SCORE"):
     MIN_SCORE = int(os.environ["MIN_SCORE"])
@@ -139,11 +139,12 @@ def from_twelve(end_date=None):
     for c in ["open", "high", "low", "close"]:
         df[c] = df[c].astype(float)
 
-    return (
-        df[["datetime", "open", "high", "low", "close"]]
-        .set_index("datetime")
-        .sort_index()
-    )
+    cols = ["datetime", "open", "high", "low", "close"]
+    if "volume" in df.columns:
+        df["volume"] = pd.to_numeric(df["volume"], errors="coerce")
+        cols.append("volume")
+
+    return df[cols].set_index("datetime").sort_index()
 
 
 def get_m5():
@@ -557,9 +558,23 @@ def in_blackout(ts):
     return False
 
 
+EXTRA_NEWS = os.environ.get("EXTRA_NEWS", "")   # nümunə: "2026-12-10 15:00|Fed çıxışı;2026-12-11 13:30|PCE"
+
+
+def _events():
+    ev = [(pd.Timestamp(a), b) for a, b in NEWS_EVENTS]
+    for item in EXTRA_NEWS.split(";"):
+        if "|" in item:
+            try:
+                a, b = item.split("|", 1)
+                ev.append((pd.Timestamp(a.strip()), b.strip()))
+            except Exception:
+                pass
+    return ev
+
+
 def news_block(ts):
-    for event_time, name in NEWS_EVENTS:
-        et = pd.Timestamp(event_time)
+    for et, name in _events():
 
         if (
             et - pd.Timedelta(minutes=NEWS_BEFORE)
@@ -2167,32 +2182,147 @@ def zone_name(zn):
     return "BUY ZONE" if zn["side"] == "BUY" else "SELL ZONE"
 
 
-def zone_message(zn, ana):
+ZONE_AL = os.environ.get("ZONE_AL", "1") != "0"   # 0 olarsa bot "AL" demir, yalnız GÖZLƏ/KEÇ
+
+
+def scanner(df):
+    # qeyri-adi həcm (varsa) və güclü qiymət hərəkətini aşkarlayır
+    d = df.iloc[-120:]
+    rng = d["high"] - d["low"]
+    r_last = float(rng.iloc[-1])
+    r_med = max(float(rng.iloc[:-1].median()), 0.01)
+    ratio = r_last / r_med
+    a5 = max(atr5(df), 0.01)
+    move = float(df["close"].iloc[-1] - df["close"].iloc[-7])
+    mv = abs(move) / a5
+
+    vr = None
+    if "volume" in df.columns:
+        try:
+            v = df["volume"].iloc[-120:]
+            med = float(v.iloc[:-1].median())
+            if med > 0 and pd.notna(v.iloc[-1]):
+                vr = float(v.iloc[-1]) / med
+        except Exception:
+            vr = None
+
+    extreme = (vr is not None and vr >= 2.5) or ratio >= 3.0 or mv >= 4.0
+    strong = (vr is not None and vr >= 1.6) or ratio >= 2.0 or mv >= 2.5
+    level = "qeyri-adi" if extreme else ("güclü" if strong else "normal")
+    dirn = "up" if move > 0 else "down"
+
+    if level == "normal":
+        text = "normal hərəkət"
+    else:
+        text = (
+            f"{level} {'yüksəliş' if move > 0 else 'düşüş'} impulsu ({move:+.1f}$ / 6 şam, "
+            f"şam ×{ratio:.1f}" + (f", həcm ×{vr:.1f}" if vr is not None else "") + ")"
+        )
+
+    return {"level": level, "dir": dirn, "text": text, "has_volume": vr is not None}
+
+
+def newsreader(t):
+    # vacib xəbər təqvimi (NFP, FOMC, CPI, PPI və EXTRA_NEWS); başlıqları oxumur
+    now = t + pd.Timedelta(minutes=5)
+    cur = news_block(now)
+    if cur:
+        et, name = cur
+        return {"veto": True, "text": f"{name} ({et.strftime('%H:%M')} UTC) ətrafındadır, xəbər vaxtı girmə"}
+
+    nxt = next(((et, nm) for et, nm in sorted(_events(), key=lambda e: e[0]) if et > now), None)
+    if nxt:
+        mins = int((nxt[0] - now).total_seconds() / 60)
+        if mins <= 120:
+            return {"veto": False, "text": f"{nxt[1]} {nxt[0].strftime('%H:%M')} UTC ({mins} dəq sonra), diqqətli ol"}
+        return {
+            "veto": False,
+            "text": f"2 saatda vacib xəbər yoxdur (növbəti: {nxt[1]} {nxt[0].strftime('%d.%m %H:%M')} UTC)",
+        }
+
+    return {"veto": False, "text": "təqvimdə yaxın xəbər yoxdur"}
+
+
+def skeptic(df, ana, zn, scan, news):
+    # hər zonanı sorğulayır: zəif və riskli olanları dayandırır (veto)
+    side = zn["side"]
+    opp = "SELL" if side == "BUY" else "BUY"
+    tr = ana["trends"]
+    veto, notes = [], []
+
+    if news["veto"]:
+        veto.append("xəbər vaxtıdır")
+    if erratic(df):
+        veto.append("kəskin və nizamsız şam hərəkəti")
+
+    against = (side == "BUY" and scan["dir"] == "down") or (side == "SELL" and scan["dir"] == "up")
+    if scan["level"] == "qeyri-adi" and against:
+        veto.append("zonaya qarşı qeyri-adi impuls")
+    if tr["H1"] == opp and tr["H4"] == opp and zn["score"] < 7:
+        veto.append("H1 və H4 əks tərəfdədir")
+
+    if atr_ratio(df) > 2.0:
+        (veto if scan["level"] != "normal" else notes).append("volatillik yüksəkdir")
+
+    if ana["zmap"]["bias"] == opp:
+        notes.append("bias əks tərəfdədir")
+    if zn.get("touches", 0) >= 4:
+        notes.append(f"zona {zn['touches']} dəfə toxunulub")
+    if zn["score"] <= MIN_SCORE:
+        notes.append(f"bal sərhəddədir ({zn['score']}/10)")
+    if abs(zn["tp1"] - zn["price"]) / zn["sl_d"] < MIN_RR1 + 0.1:
+        notes.append("TP1 məsafəsi qısadır")
+
+    return {"veto": veto, "notes": notes[:3]}
+
+
+def decide(zn, df, ana, scan, news, skp):
+    # AL / GÖZLƏ / KEÇ
+    if skp["veto"]:
+        return "KEÇ", "; ".join(skp["veto"])
+
     buy = zn["side"] == "BUY"
-    head = ("🟢 " if buy else "🔴 ") + zone_name(zn)
-    move = "enib" if buy else "çıxıb"
-    col = "yaşıl" if buy else "qırmızı"
-    above = "yuxarı" if buy else "aşağı"
-    beyond = "aşağı" if buy else "yuxarı"
-    tag = "fresh (toxunulmayıb)" if zn["fresh"] else f"{zn['touches']} dəfə toxunulub"
+    z = zn["price"]
+    price = ana["price"]
+    c = df.iloc[-1]
+    recent = df.iloc[-3:]
+    touched = bool((recent["low"] <= z + 1.0).any()) if buy else bool((recent["high"] >= z - 1.0).any())
+    confirm = bool(c.close > z and c.close > c.open) if buy else bool(c.close < z and c.close < c.open)
+    beyond = (price - z) if buy else (z - price)
+
+    if ZONE_AL and touched and confirm and 0 <= beyond <= MAX_PRICE_DRIFT:
+        return "AL", f"M5 şam zonadan {'yuxarı' if buy else 'aşağı'} bağlandı"
+
+    dist = abs(price - z)
+    if dist <= 1.0:
+        return "GÖZLƏ", "qiymət zonadadır, təsdiq şamı gözlənilir"
+
+    return "GÖZLƏ", f"qiymət zonadan {dist:.1f}$ {'yuxarıdadır' if price > z else 'aşağıdadır'}"
+
+
+def zone_message(zn, ana, scan, news, skp, dec, why):
+    buy = zn["side"] == "BUY"
+    z = zn["price"]
+    head = ("🟢 " if buy else "🔴 ") + zone_name(zn) + f" {z:.2f}"
+    notes = "; ".join(skp["veto"] + skp["notes"]) if (skp["veto"] or skp["notes"]) else "əsas etiraz yoxdur"
+    icon = {"AL": "✅", "GÖZLƏ": "⏳", "KEÇ": "⛔"}[dec]
 
     txt = (
         f"{head}\n"
-        f"{zn['price']:.2f}\n"
-        f"SL\n{zn['sl']:.2f}\n"
-        f"TP1\n{zn['tp1']:.2f}\n"
-        f"TP2\n{zn['tp2']:.2f}\n\n"
-        f"Bal: {score_grade(zn['score'])} ({zn['score']}/10) | {tag}\n"
-        f"✅ GİR: qiymət bu zonaya {move}, M5 şam {col} olub {zn['price']:.2f}-dən {above} bağlananda.\n"
-        f"⛔ GİRMƏ: M5 şam {zn['inval']:.2f}-dən {beyond} bağlanarsa (zona ləğv olur), "
-        f"xəbər vaxtı, kəskin sıçrayış, ya da qiymət zonadan {MAX_PRICE_DRIFT:.1f}$-dan çox uzaqlaşıbsa."
+        f"SL {zn['sl']:.2f} | TP1 {zn['tp1']:.2f} | TP2 {zn['tp2']:.2f}\n"
+        f"📡 Scanner: {scan['text']}\n"
+        f"📰 Xəbər: {news['text']}\n"
+        f"🧐 Şübhəçi: {notes}\n"
+        f"{icon} QƏRAR: {dec} — {why}"
     )
 
-    opp = "SELL" if buy else "BUY"
-    if ana["zmap"]["bias"] == opp:
-        txt += "\n⚠️ Bias əks tərəfdədir: yalnız M5 və M15 də təsdiq verəndə."
+    if dec == "GÖZLƏ":
+        txt += (
+            f"\nAL şərti: {'yaşıl' if buy else 'qırmızı'} M5 şam {z:.2f}-dən {'yuxarı' if buy else 'aşağı'} bağlananda. "
+            f"Ləğv: M5 şam {zn['inval']:.2f}-dən {'aşağı' if buy else 'yuxarı'} bağlanarsa."
+        )
 
-    return txt + "\nBu giriş əmri deyil, zonadır. Qərar səndədir."
+    return txt
 
 
 def zone_cancel_message(zn, reason):
@@ -2204,11 +2334,22 @@ def zone_cancel_message(zn, reason):
     )
 
 
+def al_levels(zn, entry):
+    d = 1 if zn["side"] == "BUY" else -1
+    return {
+        "sl": zn["sl_d"],
+        "tp1": abs(zn["tp1"] - zn["price"]),
+        "tp2": abs(zn["tp2"] - zn["price"]),
+    }, (entry - d * zn["sl_d"], entry + d * abs(zn["tp1"] - zn["price"]), entry + d * abs(zn["tp2"] - zn["price"]))
+
+
 def update_zones(state, df, ana, t, allow_new=True):
     zones = state.setdefault("zones", [])
     seen = state.setdefault("zone_seen", {})
     price = ana["price"]
     last = df.iloc[-1]
+    scan = scanner(df)
+    news = newsreader(t)
     keep = []
 
     for zn in zones:
@@ -2237,17 +2378,49 @@ def update_zones(state, df, ana, t, allow_new=True):
             seen[zn["key"]] = str(t)
             continue
 
-        if allow_new and not zn.get("touched"):
-            touched = (float(last.low) - ZONE_ALERT_DIST <= zn["price"] <= float(last.high) + ZONE_ALERT_DIST)
-            if touched:
+        if allow_new:
+            skp = skeptic(df, ana, zn, scan, news)
+            dec, why = decide(zn, df, ana, scan, news, skp)
+            prev = zn.get("last_dec")
+            touched = float(last.low) - ZONE_ALERT_DIST <= zn["price"] <= float(last.high) + ZONE_ALERT_DIST
+            near = abs(price - zn["price"]) <= 3 * ZONE_ALERT_DIST
+            notes = "; ".join(skp["notes"]) if skp["notes"] else "əsas etiraz yoxdur"
+
+            if dec == "AL" and not zn.get("al_sent"):
+                risk, (sl, tp1, tp2) = al_levels(zn, price)
+                text = (
+                    f"✅ QƏRAR: AL | {zone_name(zn)} {zn['price']:.2f}\n"
+                    f"Giriş ≈ {price:.2f}\n"
+                    f"SL {sl:.2f}\n"
+                    f"TP1 {tp1:.2f}\n"
+                    f"TP2 {tp2:.2f}\n"
+                    f"{why}. 🧐 {notes}\n"
+                    f"TP1 vurulanda SL girişə çəkilir."
+                )
+                try:
+                    send_photo(
+                        make_chart_pro(df, ana, side=zn["side"], entry=price, zone=zn["price"],
+                                       title=zone_name(zn) + " AL", risk=risk),
+                        text,
+                    )
+                except Exception as e:
+                    print("AL şəkli göndərilmədi:", e)
+                    send(text)
+                zn["al_sent"] = True
+            elif dec == "KEÇ" and prev != "KEÇ" and (touched or near):
+                send(f"⛔ QƏRAR: KEÇ | {zone_name(zn)} {zn['price']:.2f}\nSəbəb: {why}.")
+            elif dec == "GÖZLƏ" and touched and not zn.get("touched"):
                 send(
                     f"📍 Qiymət {zone_name(zn)}-a çatdı: {zn['price']:.2f} (qiymət {price:.2f}).\n"
-                    f"✅ GİR: M5 şam {'yaşıl' if buy else 'qırmızı'} olub {zn['price']:.2f}-dən "
-                    f"{'yuxarı' if buy else 'aşağı'} bağlananda.\n"
-                    f"⛔ GİRMƏ: M5 şam {zn['inval']:.2f}-dən {'aşağı' if buy else 'yuxarı'} bağlanarsa.\n"
+                    f"⏳ QƏRAR: GÖZLƏ — {'yaşıl' if buy else 'qırmızı'} M5 şam {zn['price']:.2f}-dən "
+                    f"{'yuxarı' if buy else 'aşağı'} bağlananda AL.\n"
+                    f"🧐 Şübhəçi: {notes}\n"
                     f"SL {zn['sl']:.2f} | TP1 {zn['tp1']:.2f} | TP2 {zn['tp2']:.2f}"
                 )
+
+            if touched:
                 zn["touched"] = True
+            zn["last_dec"] = dec
 
         keep.append(zn)
 
@@ -2264,7 +2437,9 @@ def update_zones(state, df, ana, t, allow_new=True):
             if sum(1 for z in keep if z["side"] == c["side"]) >= ZONE_MAX_PER_SIDE:
                 continue
 
-            text = zone_message(c, ana)
+            skp = skeptic(df, ana, c, scan, news)
+            dec, why = decide(c, df, ana, scan, news, skp)
+            text = zone_message(c, ana, scan, news, skp, dec, why)
             risk = {"sl": c["sl_d"], "tp1": abs(c["tp1"] - c["price"]), "tp2": abs(c["tp2"] - c["price"])}
             try:
                 send_photo(
@@ -2278,13 +2453,15 @@ def update_zones(state, df, ana, t, allow_new=True):
 
             c["ts"] = str(t)
             c["touched"] = False
+            c["al_sent"] = dec == "AL"
+            c["last_dec"] = dec
             seen[c["key"]] = str(t)
             keep.append(c)
 
     state["zones"] = keep
 
 
-def maybe_zone_status(state, ana, t):
+def maybe_zone_status(state, df, ana, t):
     lr = state.get("last_zone_status")
     if lr and (t - pd.Timestamp(lr)) < pd.Timedelta(minutes=ZONE_STATUS_EVERY_MIN):
         return
@@ -2292,21 +2469,23 @@ def maybe_zone_status(state, ana, t):
     zs = state.get("zones", [])
     word = {"BUY": "BUY", "SELL": "SELL", "NEUTRAL": "NEYTRAL"}[ana["zmap"]["bias"]]
     tr = " ".join(f"{k}{ARROW[ana['trends'][k]]}" for k in ("M5", "M15", "H1", "H4"))
+    scan = scanner(df)
+    news = newsreader(t)
 
     txt = f"📊 GOLD {t.strftime('%H:%M')} UTC | {ana['price']:.2f} | Bias: {word} | {tr}\n"
+    txt += f"📡 {scan['text']} | 📰 {news['text']}\n"
 
     if zs:
-        txt += "Aktiv zonalar:\n"
         for z in sorted(zs, key=lambda z: -z["price"]):
+            icon = {"AL": "✅", "GÖZLƏ": "⏳", "KEÇ": "⛔"}.get(z.get("last_dec", "GÖZLƏ"), "⏳")
             txt += (
                 f"{'🟢 BUY' if z['side'] == 'BUY' else '🔴 SELL'} {z['price']:.2f} | "
-                f"SL {z['sl']:.2f} | TP1 {z['tp1']:.2f} | TP2 {z['tp2']:.2f}\n"
+                f"SL {z['sl']:.2f} | TP1 {z['tp1']:.2f} | TP2 {z['tp2']:.2f} | {icon} {z.get('last_dec', 'GÖZLƏ')}\n"
             )
-        txt += "👉 Zonaya çatana qədər gözlə, şərtlər ödənəndə qərarı özün ver."
     else:
-        txt += "Aktiv zona yoxdur. 👉 Gözlə."
+        txt += "Aktiv zona yoxdur: ⏳ GÖZLƏ\n"
 
-    send(txt)
+    send(txt.rstrip())
     state["last_zone_status"] = str(t)
 
 
@@ -2350,7 +2529,7 @@ def _run(state):
             allow_new = not (news or quiet or closed_ago > FRESH_ENTRY_MIN)
             update_zones(state, df, ana, t, allow_new)
             if allow_new:
-                maybe_zone_status(state, ana, t)
+                maybe_zone_status(state, df, ana, t)
             else:
                 print("Yeni zona elan edilmir (xəbər, qeyri-işlək seans və ya köhnə məlumat).")
         else:
