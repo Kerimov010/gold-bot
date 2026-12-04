@@ -914,6 +914,11 @@
    "ts": "2026-12-04 05:00:50",
    "kind": "photo",
    "text": "🔴 SELL ZONE\n3677.27\nSL\n3685.27\nTP1\n3671.07\nTP2\n3668.67\n\nBal: Normal (5/10) | fresh (toxunulmayıb)\n✅ GİR: qiymət bu zonaya çıxıb, M5 şam qırmızı olub 3677.27-dən aşağı bağlananda.\n⛔ GİRMƏ: M5 şam 3682.07-dən yuxarı bağlanarsa (zona ləğv olur), xəbər vaxtı, kəskin sıçrayış, ya da qiymət zonadan 2.5$-dan çox uzaqlaşıbsa.\nBu giriş əmri deyil, zonadır. Qərar səndədir."
+  },
+  {
+   "ts": "2026-12-04 05:05:35",
+   "kind": "text",
+   "text": "📊 GOLD 05:00 UTC | 3669.90 | Bias: NEYTRAL | M5↓ M15↓ H1↑ H4↑\nAktiv zonalar:\n🔴 SELL 3677.27 | SL 3685.27 | TP1 3671.07 | TP2 3668.67\n🟢 BUY 3668.13 | SL 3660.13 | TP1 3674.33 | TP2 3677.03\n👉 Zonaya çatana qədər gözlə, şərtlər ödənəndə qərarı özün ver."
   }
  ],
  "plan_cancel": {
@@ -962,5 +967,5 @@
   "BUY:3668": "2026-12-04 04:45:00",
   "SELL:3678": "2026-12-04 04:55:00"
  },
- "last_zone_status": "2026-12-04 04:30:00"
+ "last_zone_status": "2026-12-04 05:00:00"
 }
