@@ -1014,6 +1014,11 @@
    "ts": "2026-12-04 12:35:30",
    "kind": "text",
    "text": "📊 GOLD 12:30 UTC | 3646.45 | Bias: NEYTRAL | M5↑ M15↓ H1↔ H4↑\n📡 güclü düşüş impulsu (-11.4$ / 6 şam, şam ×0.7) | 📰 NFP 13:30 UTC (55 dəq sonra), diqqətli ol\nAktiv zona yoxdur: ⏳ GÖZLƏ"
+  },
+  {
+   "ts": "2026-12-04 14:35:38",
+   "kind": "text",
+   "text": "📊 GOLD 14:30 UTC | 3725.99 | Bias: BUY | M5↑ M15↓ H1↔ H4↑\n📡 qeyri-adi yüksəliş impulsu (+16.4$ / 6 şam, şam ×3.5) | 📰 2 saatda vacib xəbər yoxdur (növbəti: FOMC 09.12 19:00 UTC)\nAktiv zona yoxdur: ⏳ GÖZLƏ"
   }
  ],
  "plan_cancel": {
@@ -1031,5 +1036,5 @@
   "BUY:3668": "2026-12-04 05:30:00",
   "SELL:3678": "2026-12-04 06:05:00"
  },
- "last_zone_status": "2026-12-04 12:30:00"
+ "last_zone_status": "2026-12-04 14:30:00"
 }
