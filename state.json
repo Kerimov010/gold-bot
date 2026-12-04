@@ -1059,6 +1059,16 @@
    "ts": "2026-12-04 15:10:35",
    "kind": "text",
    "text": "📍 Qiymət BUY ZONE-a çatdı: 3719.19 (qiymət 3724.12).\n⏳ QƏRAR: GÖZLƏ — yaşıl M5 şam 3719.19-dən yuxarı bağlananda AL.\n🧐 Şübhəçi: volatillik yüksəkdir; zona 10 dəfə toxunulub\nSL 3711.19 | TP1 3725.39 | TP2 3732.49"
+  },
+  {
+   "ts": "2026-12-04 15:20:39",
+   "kind": "text",
+   "text": "⛔ QƏRAR: KEÇ | BUY ZONE 3725.20\nSəbəb: volatillik yüksəkdir."
+  },
+  {
+   "ts": "2026-12-04 15:20:39",
+   "kind": "text",
+   "text": "⛔ QƏRAR: KEÇ | BUY ZONE 3719.19\nSəbəb: volatillik yüksəkdir."
   }
  ],
  "plan_cancel": {
@@ -1080,7 +1090,7 @@
    "ts": "2026-12-04 14:35:00",
    "touched": true,
    "al_sent": true,
-   "last_dec": "AL"
+   "last_dec": "KEÇ"
   },
   {
    "side": "BUY",
@@ -1097,7 +1107,7 @@
    "ts": "2026-12-04 14:35:00",
    "touched": true,
    "al_sent": false,
-   "last_dec": "GÖZLƏ"
+   "last_dec": "KEÇ"
   },
   {
    "side": "SELL",
