@@ -1004,6 +1004,11 @@
    "ts": "2026-12-04 11:35:29",
    "kind": "text",
    "text": "📊 GOLD 11:30 UTC | 3655.67 | Bias: NEYTRAL | M5↔ M15↓ H1↔ H4↑\n📡 güclü yüksəliş impulsu (+10.2$ / 6 şam, şam ×0.8) | 📰 NFP 13:30 UTC (115 dəq sonra), diqqətli ol\nAktiv zona yoxdur: ⏳ GÖZLƏ"
+  },
+  {
+   "ts": "2026-12-04 12:05:30",
+   "kind": "text",
+   "text": "📊 GOLD 12:00 UTC | 3658.29 | Bias: BUY | M5↑ M15↓ H1↔ H4↑\n📡 normal hərəkət | 📰 NFP 13:30 UTC (85 dəq sonra), diqqətli ol\nAktiv zona yoxdur: ⏳ GÖZLƏ"
   }
  ],
  "plan_cancel": {
@@ -1021,5 +1026,5 @@
   "BUY:3668": "2026-12-04 05:30:00",
   "SELL:3678": "2026-12-04 06:05:00"
  },
- "last_zone_status": "2026-12-04 11:30:00"
+ "last_zone_status": "2026-12-04 12:00:00"
 }
