@@ -1219,6 +1219,11 @@
    "ts": "2026-12-04 20:20:35",
    "kind": "photo",
    "text": "🔴 SELL ZONE 3788.27\nSL 3796.27 | TP1 3782.07 | TP2 3776.67\n📡 Scanner: normal hərəkət\n📰 Xəbər: 2 saatda vacib xəbər yoxdur (növbəti: FOMC 09.12 19:00 UTC)\n🧐 Şübhəçi: H1 və H4 əks tərəfdədir; bias əks tərəfdədir; bal sərhəddədir (4/10)\n⛔ QƏRAR: KEÇ — H1 və H4 əks tərəfdədir"
+  },
+  {
+   "ts": "2026-12-04 20:35:28",
+   "kind": "text",
+   "text": "📊 GOLD 20:30 UTC | 3782.25 | Bias: BUY | M5↑ M15↑ H1↑ H4↑\n🔴 SELL 3788.27 | SL 3796.27 | TP1 3782.07 | TP2 3776.67 | ⛔ KEÇ\n🟢 BUY 3776.15 | SL 3768.15 | TP1 3782.35 | TP2 3787.75 | ⏳ GÖZLƏ\n🟢 BUY 3757.88 | SL 3749.88 | TP1 3764.08 | TP2 3771.18 | ⏳ GÖZLƏ"
   }
  ],
  "plan_cancel": {
@@ -1292,5 +1297,5 @@
   "SELL:3788": "2026-12-04 20:15:00",
   "BUY:3776": "2026-12-04 19:10:00"
  },
- "last_zone_status": "2026-12-04 20:00:00"
+ "last_zone_status": "2026-12-04 20:30:00"
 }
