@@ -1034,6 +1034,11 @@
    "ts": "2026-12-04 14:40:46",
    "kind": "photo",
    "text": "🔴 SELL ZONE 3742.38\nSL 3750.38 | TP1 3736.18 | TP2 3729.08\n📡 Scanner: normal hərəkət\n📰 Xəbər: 2 saatda vacib xəbər yoxdur (növbəti: FOMC 09.12 19:00 UTC)\n🧐 Şübhəçi: bias əks tərəfdədir; zona 12 dəfə toxunulub; bal sərhəddədir (4/10)\n⏳ QƏRAR: GÖZLƏ — qiymət zonadan 14.7$ aşağıdadır\nAL şərti: qırmızı M5 şam 3742.38-dən aşağı bağlananda. Ləğv: M5 şam 3747.18-dən yuxarı bağlanarsa."
+  },
+  {
+   "ts": "2026-12-04 14:45:34",
+   "kind": "photo",
+   "text": "🔴 SELL ZONE 3752.91\nSL 3760.91 | TP1 3746.71 | TP2 3739.61\n📡 Scanner: normal hərəkət\n📰 Xəbər: 2 saatda vacib xəbər yoxdur (növbəti: FOMC 09.12 19:00 UTC)\n🧐 Şübhəçi: əsas etiraz yoxdur\n⏳ QƏRAR: GÖZLƏ — qiymət zonadan 18.5$ aşağıdadır\nAL şərti: qırmızı M5 şam 3752.91-dən aşağı bağlananda. Ləğv: M5 şam 3757.71-dən yuxarı bağlanarsa."
   }
  ],
  "plan_cancel": {
@@ -1055,7 +1060,7 @@
    "ts": "2026-12-04 14:35:00",
    "touched": false,
    "al_sent": true,
-   "last_dec": "AL"
+   "last_dec": "GÖZLƏ"
   },
   {
    "side": "BUY",
@@ -1090,6 +1095,23 @@
    "touched": false,
    "al_sent": false,
    "last_dec": "GÖZLƏ"
+  },
+  {
+   "side": "SELL",
+   "price": 3752.91,
+   "sl": 3760.91,
+   "tp1": 3746.71,
+   "tp2": 3739.61,
+   "sl_d": 8.0,
+   "inval": 3757.71,
+   "score": 5,
+   "fresh": true,
+   "touches": 0,
+   "key": "SELL:3752",
+   "ts": "2026-12-04 14:40:00",
+   "touched": false,
+   "al_sent": false,
+   "last_dec": "GÖZLƏ"
   }
  ],
  "zone_seen": {
@@ -1102,7 +1124,8 @@
   "SELL:3776": "2026-12-03 20:50:00",
   "BUY:3668": "2026-12-04 05:30:00",
   "SELL:3678": "2026-12-04 06:05:00",
-  "BUY:3726": "2026-12-04 14:35:00"
+  "BUY:3726": "2026-12-04 14:35:00",
+  "SELL:3752": "2026-12-04 14:40:00"
  },
  "last_zone_status": "2026-12-04 14:30:00"
 }
