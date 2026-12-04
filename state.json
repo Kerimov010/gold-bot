@@ -1044,6 +1044,16 @@
    "ts": "2026-12-04 14:50:43",
    "kind": "text",
    "text": "📍 Qiymət BUY ZONE-a çatdı: 3725.20 (qiymət 3724.73).\n⏳ QƏRAR: GÖZLƏ — yaşıl M5 şam 3725.20-dən yuxarı bağlananda AL.\n🧐 Şübhəçi: əsas etiraz yoxdur\nSL 3717.20 | TP1 3731.40 | TP2 3738.50"
+  },
+  {
+   "ts": "2026-12-04 15:05:41",
+   "kind": "text",
+   "text": "⛔ ZONA LƏĞV OLUNDU\nSELL ZONE 3752.91\nSəbəb: qiymət zonadan çox uzaqlaşdı.\nBu zonadan girmə."
+  },
+  {
+   "ts": "2026-12-04 15:05:43",
+   "kind": "text",
+   "text": "📊 GOLD 15:00 UTC | 3722.21 | Bias: BUY | M5↑ M15↑ H1↑ H4↑\n🔴 SELL 3742.38 | SL 3750.38 | TP1 3736.18 | TP2 3729.08 | ⛔ KEÇ\n🟢 BUY 3725.20 | SL 3717.20 | TP1 3731.40 | TP2 3738.50 | ⏳ GÖZLƏ\n🟢 BUY 3719.19 | SL 3711.19 | TP1 3725.39 | TP2 3732.49 | ⏳ GÖZLƏ"
   }
  ],
  "plan_cancel": {
@@ -1100,23 +1110,6 @@
    "touched": false,
    "al_sent": false,
    "last_dec": "KEÇ"
-  },
-  {
-   "side": "SELL",
-   "price": 3752.91,
-   "sl": 3760.91,
-   "tp1": 3746.71,
-   "tp2": 3739.61,
-   "sl_d": 8.0,
-   "inval": 3757.71,
-   "score": 5,
-   "fresh": true,
-   "touches": 0,
-   "key": "SELL:3752",
-   "ts": "2026-12-04 14:40:00",
-   "touched": false,
-   "al_sent": false,
-   "last_dec": "KEÇ"
   }
  ],
  "zone_seen": {
@@ -1130,7 +1123,7 @@
   "BUY:3668": "2026-12-04 05:30:00",
   "SELL:3678": "2026-12-04 06:05:00",
   "BUY:3726": "2026-12-04 14:35:00",
-  "SELL:3752": "2026-12-04 14:40:00"
+  "SELL:3752": "2026-12-04 15:00:00"
  },
- "last_zone_status": "2026-12-04 14:30:00"
+ "last_zone_status": "2026-12-04 15:00:00"
 }
