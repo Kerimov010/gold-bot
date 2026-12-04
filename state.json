@@ -1089,6 +1089,11 @@
    "ts": "2026-12-04 15:35:31",
    "kind": "text",
    "text": "📊 GOLD 15:30 UTC | 3728.13 | Bias: BUY | M5↑ M15↑ H1↑ H4↑\n🔴 SELL 3742.38 | SL 3750.38 | TP1 3736.18 | TP2 3729.08 | ⛔ KEÇ\n🟢 BUY 3719.19 | SL 3711.19 | TP1 3725.39 | TP2 3732.49 | ⛔ KEÇ\n🟢 BUY 3703.37 | SL 3695.37 | TP1 3709.57 | TP2 3716.67 | ⛔ KEÇ\n📡 qeyri-adi yüksəliş impulsu (+5.9$ / 6 şam, şam ×3.8)"
+  },
+  {
+   "ts": "2026-12-04 15:40:35",
+   "kind": "text",
+   "text": "⛔ ZONA LƏĞV OLUNDU\nBUY ZONE 3703.37\nSəbəb: qiymət zonadan çox uzaqlaşdı.\nBu zonadan girmə."
   }
  ],
  "plan_cancel": {
@@ -1128,27 +1133,10 @@
    "touched": false,
    "al_sent": false,
    "last_dec": "KEÇ"
-  },
-  {
-   "side": "BUY",
-   "price": 3703.37,
-   "sl": 3695.37,
-   "tp1": 3709.57,
-   "tp2": 3716.67,
-   "sl_d": 8.0,
-   "inval": 3698.57,
-   "score": 8,
-   "fresh": false,
-   "touches": 4,
-   "key": "BUY:3704",
-   "ts": "2026-12-04 15:20:00",
-   "touched": false,
-   "al_sent": false,
-   "last_dec": "KEÇ"
   }
  ],
  "zone_seen": {
-  "BUY:3704": "2026-12-04 15:20:00",
+  "BUY:3704": "2026-12-04 15:35:00",
   "BUY:3720": "2026-12-04 14:35:00",
   "SELL:3742": "2026-12-04 14:35:00",
   "SELL:3758": "2026-12-03 19:05:00",
