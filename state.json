@@ -1179,6 +1179,11 @@
    "ts": "2026-12-04 18:35:33",
    "kind": "text",
    "text": "📊 GOLD 18:30 UTC | 3760.40 | Bias: NEYTRAL | M5↑ M15↑ H1↑ H4↑\n🔴 SELL 3776.15 | SL 3784.15 | TP1 3769.95 | TP2 3762.85 | ⛔ KEÇ\n🟢 BUY 3757.88 | SL 3749.88 | TP1 3764.08 | TP2 3771.18 | ⏳ GÖZLƏ"
+  },
+  {
+   "ts": "2026-12-04 18:40:32",
+   "kind": "text",
+   "text": "📍 Qiymət BUY ZONE-a çatdı: 3757.88 (qiymət 3759.18).\n⏳ QƏRAR: GÖZLƏ — yaşıl M5 şam 3757.88-dən yuxarı bağlananda AL.\n🧐 Şübhəçi: zona 14 dəfə toxunulub\nSL 3749.88 | TP1 3764.08 | TP2 3771.18"
   }
  ],
  "plan_cancel": {
@@ -1215,7 +1220,7 @@
    "touches": 14,
    "key": "BUY:3758",
    "ts": "2026-12-04 18:30:00",
-   "touched": false,
+   "touched": true,
    "al_sent": false,
    "last_dec": "GÖZLƏ"
   }
