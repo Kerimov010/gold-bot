@@ -1139,6 +1139,11 @@
    "ts": "2026-12-04 16:35:34",
    "kind": "text",
    "text": "📊 GOLD 16:30 UTC | 3750.61 | Bias: NEYTRAL | M5↑ M15↑ H1↑ H4↑\n🔴 SELL 3776.15 | SL 3784.15 | TP1 3769.95 | TP2 3762.85 | ⛔ KEÇ\n🟢 BUY 3742.38 | SL 3734.38 | TP1 3748.58 | TP2 3752.38 | ⏳ GÖZLƏ"
+  },
+  {
+   "ts": "2026-12-04 16:55:33",
+   "kind": "photo",
+   "text": "🔴 SELL ZONE 3788.27\nSL 3796.27 | TP1 3782.07 | TP2 3776.67\n📡 Scanner: güclü yüksəliş impulsu (+12.1$ / 6 şam, şam ×2.7)\n📰 Xəbər: 2 saatda vacib xəbər yoxdur (növbəti: FOMC 09.12 19:00 UTC)\n🧐 Şübhəçi: H1 və H4 əks tərəfdədir; volatillik yüksəkdir; bal sərhəddədir (4/10)\n⛔ QƏRAR: KEÇ — H1 və H4 əks tərəfdədir; volatillik yüksəkdir"
   }
  ],
  "plan_cancel": {
@@ -1178,6 +1183,23 @@
    "touched": false,
    "al_sent": false,
    "last_dec": "KEÇ"
+  },
+  {
+   "side": "SELL",
+   "price": 3788.27,
+   "sl": 3796.27,
+   "tp1": 3782.07,
+   "tp2": 3776.67,
+   "sl_d": 8.0,
+   "inval": 3793.07,
+   "score": 4,
+   "fresh": true,
+   "touches": 0,
+   "key": "SELL:3788",
+   "ts": "2026-12-04 16:50:00",
+   "touched": false,
+   "al_sent": false,
+   "last_dec": "KEÇ"
   }
  ],
  "zone_seen": {
@@ -1191,7 +1213,8 @@
   "BUY:3668": "2026-12-04 05:30:00",
   "SELL:3678": "2026-12-04 06:05:00",
   "BUY:3726": "2026-12-04 15:20:00",
-  "SELL:3752": "2026-12-04 15:00:00"
+  "SELL:3752": "2026-12-04 15:00:00",
+  "SELL:3788": "2026-12-04 16:50:00"
  },
  "last_zone_status": "2026-12-04 16:30:00"
 }
