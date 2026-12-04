@@ -1094,6 +1094,16 @@
    "ts": "2026-12-04 15:40:35",
    "kind": "text",
    "text": "⛔ ZONA LƏĞV OLUNDU\nBUY ZONE 3703.37\nSəbəb: qiymət zonadan çox uzaqlaşdı.\nBu zonadan girmə."
+  },
+  {
+   "ts": "2026-12-04 16:05:37",
+   "kind": "photo",
+   "text": "🟢 BUY ZONE 3742.38\nSL 3734.38 | TP1 3748.58 | TP2 3752.38\n📡 Scanner: güclü yüksəliş impulsu (+16.0$ / 6 şam, şam ×2.9)\n📰 Xəbər: 2 saatda vacib xəbər yoxdur (növbəti: FOMC 09.12 19:00 UTC)\n🧐 Şübhəçi: volatillik yüksəkdir; zona 13 dəfə toxunulub\n⛔ QƏRAR: KEÇ — volatillik yüksəkdir"
+  },
+  {
+   "ts": "2026-12-04 16:05:37",
+   "kind": "text",
+   "text": "📊 GOLD 16:00 UTC | 3744.16 | Bias: NEYTRAL | M5↑ M15↑ H1↑ H4↑\n🔴 SELL 3742.38 | SL 3750.38 | TP1 3736.18 | TP2 3729.08 | ⛔ KEÇ\n🟢 BUY 3742.38 | SL 3734.38 | TP1 3748.58 | TP2 3752.38 | ⛔ KEÇ\n🟢 BUY 3719.19 | SL 3711.19 | TP1 3725.39 | TP2 3732.49 | ⛔ KEÇ\n📡 güclü yüksəliş impulsu (+16.0$ / 6 şam, şam ×2.9)"
   }
  ],
  "plan_cancel": {
@@ -1115,7 +1125,7 @@
    "ts": "2026-12-04 14:35:00",
    "touched": true,
    "al_sent": false,
-   "last_dec": "GÖZLƏ"
+   "last_dec": "KEÇ"
   },
   {
    "side": "SELL",
@@ -1130,6 +1140,23 @@
    "touches": 12,
    "key": "SELL:3742",
    "ts": "2026-12-04 14:35:00",
+   "touched": true,
+   "al_sent": false,
+   "last_dec": "KEÇ"
+  },
+  {
+   "side": "BUY",
+   "price": 3742.38,
+   "sl": 3734.38,
+   "tp1": 3748.58,
+   "tp2": 3752.38,
+   "sl_d": 8.0,
+   "inval": 3737.58,
+   "score": 5,
+   "fresh": false,
+   "touches": 13,
+   "key": "BUY:3742",
+   "ts": "2026-12-04 16:00:00",
    "touched": false,
    "al_sent": false,
    "last_dec": "KEÇ"
@@ -1140,7 +1167,7 @@
   "BUY:3720": "2026-12-04 14:35:00",
   "SELL:3742": "2026-12-04 14:35:00",
   "SELL:3758": "2026-12-03 19:05:00",
-  "BUY:3742": "2026-12-03 21:30:00",
+  "BUY:3742": "2026-12-04 16:00:00",
   "BUY:3758": "2026-12-03 20:20:00",
   "SELL:3776": "2026-12-03 20:50:00",
   "BUY:3668": "2026-12-04 05:30:00",
@@ -1148,5 +1175,5 @@
   "BUY:3726": "2026-12-04 15:20:00",
   "SELL:3752": "2026-12-04 15:00:00"
  },
- "last_zone_status": "2026-12-04 15:30:00"
+ "last_zone_status": "2026-12-04 16:00:00"
 }
