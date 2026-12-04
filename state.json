@@ -1104,46 +1104,22 @@
    "ts": "2026-12-04 16:05:37",
    "kind": "text",
    "text": "📊 GOLD 16:00 UTC | 3744.16 | Bias: NEYTRAL | M5↑ M15↑ H1↑ H4↑\n🔴 SELL 3742.38 | SL 3750.38 | TP1 3736.18 | TP2 3729.08 | ⛔ KEÇ\n🟢 BUY 3742.38 | SL 3734.38 | TP1 3748.58 | TP2 3752.38 | ⛔ KEÇ\n🟢 BUY 3719.19 | SL 3711.19 | TP1 3725.39 | TP2 3732.49 | ⛔ KEÇ\n📡 güclü yüksəliş impulsu (+16.0$ / 6 şam, şam ×2.9)"
+  },
+  {
+   "ts": "2026-12-04 16:15:33",
+   "kind": "text",
+   "text": "⛔ ZONA LƏĞV OLUNDU\nBUY ZONE 3719.19\nSəbəb: qiymət zonadan çox uzaqlaşdı.\nBu zonadan girmə."
+  },
+  {
+   "ts": "2026-12-04 16:15:33",
+   "kind": "text",
+   "text": "⛔ ZONA LƏĞV OLUNDU\nSELL ZONE 3742.38\nSəbəb: M5 şam 16:05 UTC-də 3747.18-dən yuxarı bağlandı (gecikmə ≈ 6 dəq).\nBu zonadan girmə."
   }
  ],
  "plan_cancel": {
   "2026-12-02": 4
  },
  "zones": [
-  {
-   "side": "BUY",
-   "price": 3719.19,
-   "sl": 3711.19,
-   "tp1": 3725.39,
-   "tp2": 3732.49,
-   "sl_d": 8.0,
-   "inval": 3714.39,
-   "score": 5,
-   "fresh": false,
-   "touches": 10,
-   "key": "BUY:3720",
-   "ts": "2026-12-04 14:35:00",
-   "touched": true,
-   "al_sent": false,
-   "last_dec": "KEÇ"
-  },
-  {
-   "side": "SELL",
-   "price": 3742.38,
-   "sl": 3750.38,
-   "tp1": 3736.18,
-   "tp2": 3729.08,
-   "sl_d": 8.0,
-   "inval": 3747.18,
-   "score": 4,
-   "fresh": false,
-   "touches": 12,
-   "key": "SELL:3742",
-   "ts": "2026-12-04 14:35:00",
-   "touched": true,
-   "al_sent": false,
-   "last_dec": "KEÇ"
-  },
   {
    "side": "BUY",
    "price": 3742.38,
@@ -1164,8 +1140,8 @@
  ],
  "zone_seen": {
   "BUY:3704": "2026-12-04 15:35:00",
-  "BUY:3720": "2026-12-04 14:35:00",
-  "SELL:3742": "2026-12-04 14:35:00",
+  "BUY:3720": "2026-12-04 16:10:00",
+  "SELL:3742": "2026-12-04 16:10:00",
   "SELL:3758": "2026-12-03 19:05:00",
   "BUY:3742": "2026-12-04 16:00:00",
   "BUY:3758": "2026-12-03 20:20:00",
