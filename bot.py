@@ -98,7 +98,7 @@ _MODES = {
     ),
 }
 globals().update(_MODES[PROFILE])
-BOT_VERSION = "r7-agentlər-2026-12-03"
+BOT_VERSION = "r8-status-2026-12-03"
 
 if os.environ.get("MIN_SCORE"):
     MIN_SCORE = int(os.environ["MIN_SCORE"])
@@ -2082,7 +2082,9 @@ def process_pending(df, state, ana, block_reason=None):
 
 # ---------------- ZONA REJİMİ: bot giriş əmri vermir, BUY/SELL zonalarını göstərir ----------------
 ZONE_ONLY = os.environ.get("ZONE_ONLY", "1") != "0"
-ZONE_NEAR = 15.0            # qiymətdən bu qədər yaxın zonalar elan olunur
+ZONE_NEAR = 20.0            # qiymətdən bu qədər yaxın zonalar elan olunur
+ZONE_CAP_STRENGTH = 4       # TP yalnız bu gücdə və ya daha güclü səviyyənin qarşısında qısaldılır
+ZONE_STATUS_EMPTY_EVERY_MIN = 60   # aktiv zona yoxdursa status 60 dəqiqədən bir
 ZONE_ALERT_DIST = 1.5       # qiymət zonaya bu qədər yaxınlaşanda xəbər verilir
 ZONE_EXPIRE_HOURS = 6       # zona bu müddətdən sonra köhnəlir
 ZONE_RUNAWAY = 30.0         # qiymət zonadan bu qədər uzaqlaşsa zona aktiv sayılmır
@@ -2097,7 +2099,7 @@ def zone_risk(ana, side, z):
     sl, tp1, tp2 = base["sl"], base["tp1"], base["tp2"]
     lv = [
         l for l in ana["levels"]
-        if l["strength"] >= 3 and ((l["price"] > z + 1.0) if side == "BUY" else (l["price"] < z - 1.0))
+        if l["strength"] >= ZONE_CAP_STRENGTH and ((l["price"] > z + 1.0) if side == "BUY" else (l["price"] < z - 1.0))
     ]
     L = min(lv, key=lambda l: abs(l["price"] - z)) if lv else None
 
@@ -2127,9 +2129,10 @@ def zone_score(ana, side, lvl, risk):
     return max(0, min(10, trend + stren + fresh + room + conf + pl))
 
 
-def build_zones(ana):
+def build_zones(ana, diag=None):
     price = ana["price"]
     out = []
+    diag = diag if diag is not None else {}
 
     for lvl in ana["levels"]:
         if lvl["strength"] < 3:
@@ -2148,10 +2151,12 @@ def build_zones(ana):
 
         risk = zone_risk(ana, side, z)
         if not rr_ok(risk):
+            diag["rr"] = diag.get("rr", 0) + 1
             continue
 
         sc = zone_score(ana, side, lvl, risk)
         if sc < MIN_SCORE:
+            diag["bal"] = diag.get("bal", 0) + 1
             continue
 
         d = 1 if side == "BUY" else -1
@@ -2228,19 +2233,20 @@ def newsreader(t):
     cur = news_block(now)
     if cur:
         et, name = cur
-        return {"veto": True, "text": f"{name} ({et.strftime('%H:%M')} UTC) ətrafındadır, xəbər vaxtı girmə"}
+        return {"veto": True, "soon": True, "text": f"{name} ({et.strftime('%H:%M')} UTC) ətrafındadır, xəbər vaxtı girmə"}
 
     nxt = next(((et, nm) for et, nm in sorted(_events(), key=lambda e: e[0]) if et > now), None)
     if nxt:
         mins = int((nxt[0] - now).total_seconds() / 60)
         if mins <= 120:
-            return {"veto": False, "text": f"{nxt[1]} {nxt[0].strftime('%H:%M')} UTC ({mins} dəq sonra), diqqətli ol"}
+            return {"veto": False, "soon": True, "text": f"{nxt[1]} {nxt[0].strftime('%H:%M')} UTC ({mins} dəq sonra), diqqətli ol"}
         return {
             "veto": False,
+            "soon": False,
             "text": f"2 saatda vacib xəbər yoxdur (növbəti: {nxt[1]} {nxt[0].strftime('%d.%m %H:%M')} UTC)",
         }
 
-    return {"veto": False, "text": "təqvimdə yaxın xəbər yoxdur"}
+    return {"veto": False, "soon": False, "text": "təqvimdə yaxın xəbər yoxdur"}
 
 
 def skeptic(df, ana, zn, scan, news):
@@ -2462,18 +2468,18 @@ def update_zones(state, df, ana, t, allow_new=True):
 
 
 def maybe_zone_status(state, df, ana, t):
+    zs = state.get("zones", [])
+    every = ZONE_STATUS_EVERY_MIN if zs else ZONE_STATUS_EMPTY_EVERY_MIN
     lr = state.get("last_zone_status")
-    if lr and (t - pd.Timestamp(lr)) < pd.Timedelta(minutes=ZONE_STATUS_EVERY_MIN):
+    if lr and (t - pd.Timestamp(lr)) < pd.Timedelta(minutes=every):
         return
 
-    zs = state.get("zones", [])
     word = {"BUY": "BUY", "SELL": "SELL", "NEUTRAL": "NEYTRAL"}[ana["zmap"]["bias"]]
     tr = " ".join(f"{k}{ARROW[ana['trends'][k]]}" for k in ("M5", "M15", "H1", "H4"))
     scan = scanner(df)
     news = newsreader(t)
 
     txt = f"📊 GOLD {t.strftime('%H:%M')} UTC | {ana['price']:.2f} | Bias: {word} | {tr}\n"
-    txt += f"📡 {scan['text']} | 📰 {news['text']}\n"
 
     if zs:
         for z in sorted(zs, key=lambda z: -z["price"]):
@@ -2483,7 +2489,30 @@ def maybe_zone_status(state, df, ana, t):
                 f"SL {z['sl']:.2f} | TP1 {z['tp1']:.2f} | TP2 {z['tp2']:.2f} | {icon} {z.get('last_dec', 'GÖZLƏ')}\n"
             )
     else:
-        txt += "Aktiv zona yoxdur: ⏳ GÖZLƏ\n"
+        diag = {}
+        build_zones(ana, diag)
+        why = []
+        if diag.get("rr"):
+            why.append(f"{diag['rr']} səviyyə risk/mükafata görə")
+        if diag.get("bal"):
+            why.append(f"{diag['bal']} səviyyə bal görə (min {MIN_SCORE})")
+        txt += "Zona yoxdur → ⏳ GÖZLƏ\n"
+        txt += "Səbəb: " + (", ".join(why) if why else f"qiymətin ±{ZONE_NEAR:.0f}$ yaxınlığında güclü səviyyə yoxdur") + "\n"
+
+        near_s = next((l for l in ana["sup"] if l["strength"] >= 3), None)
+        near_r = next((l for l in ana["res"] if l["strength"] >= 3), None)
+        parts = []
+        if near_s:
+            parts.append(f"▼ {near_s['price']:.1f} ({ana['price'] - near_s['price']:.1f}$ aşağıda)")
+        if near_r:
+            parts.append(f"▲ {near_r['price']:.1f} ({near_r['price'] - ana['price']:.1f}$ yuxarıda)")
+        if parts:
+            txt += "Yaxın səviyyələr: " + " | ".join(parts) + "\n"
+
+    if news.get("soon"):
+        txt += f"📰 {news['text']}\n"
+    if scan["level"] != "normal":
+        txt += f"📡 {scan['text']}\n"
 
     send(txt.rstrip())
     state["last_zone_status"] = str(t)
