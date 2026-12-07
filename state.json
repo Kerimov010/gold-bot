@@ -1264,12 +1264,37 @@
    "ts": "2026-12-07 09:25:33",
    "kind": "text",
    "text": "⚠️ AL LƏĞV OLUNDU\nBUY ZONE 3793.61\nSəbəb: M5 şam 09:20 UTC-də 3788.81-dən aşağı bağlandı.\nGiriş etmisənsə SL qaydasına bax. Yeni giriş yoxdur."
+  },
+  {
+   "ts": "2026-12-07 10:35:30",
+   "kind": "photo",
+   "text": "🟢 BUY ZONE 3753.71\nSL 3745.71 | TP1 3759.91 | TP2 3767.01\n⏳ QƏRAR: GÖZLƏ — qiymət zonadan 17.6$ yuxarıdadır\nAL: yaşıl M5 şam 3753.71-dən yuxarı bağlananda. Ləğv: 3748.91-dən aşağı bağlanarsa."
   }
  ],
  "plan_cancel": {
   "2026-12-02": 4
  },
- "zones": [],
+ "zones": [
+  {
+   "side": "BUY",
+   "price": 3753.71,
+   "sl": 3745.71,
+   "tp1": 3759.91,
+   "tp2": 3767.01,
+   "sl_d": 8.0,
+   "inval": 3748.91,
+   "score": 8,
+   "fresh": true,
+   "strength": 6,
+   "touches": 0,
+   "key": "BUY:3754",
+   "ts": "2026-12-07 10:30:00",
+   "touched": false,
+   "al_sent": false,
+   "last_dec": "GÖZLƏ",
+   "latch": []
+  }
+ ],
  "zone_seen": {
   "BUY:3704": "2026-12-04 15:35:00",
   "BUY:3720": "2026-12-04 16:10:00",
@@ -1284,14 +1309,15 @@
   "SELL:3752": "2026-12-04 15:00:00",
   "SELL:3788": "2026-12-06 22:00:00",
   "BUY:3776": "2026-12-06 22:00:00",
-  "BUY:3794": "2026-12-07 09:20:00"
+  "BUY:3794": "2026-12-07 09:20:00",
+  "BUY:3754": "2026-12-07 10:30:00"
  },
  "last_zone_status": "2026-12-04 20:30:00",
  "dc": {
   "cand_cnt": 0,
   "cand": null,
   "why": "xal +6",
-  "last_msg_ts": "2026-12-07 09:20:00",
+  "last_msg_ts": "2026-12-07 10:30:00",
   "dir": "BUY",
   "veto_keys": {}
  }
