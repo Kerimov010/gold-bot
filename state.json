@@ -1316,7 +1316,7 @@
  "dc": {
   "cand_cnt": 0,
   "cand": null,
-  "why": "xal +6",
+  "why": "xal +5",
   "last_msg_ts": "2026-12-07 10:30:00",
   "dir": "BUY",
   "veto_keys": {}
