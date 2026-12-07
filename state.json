@@ -1249,6 +1249,11 @@
    "ts": "2026-12-07 06:05:47",
    "kind": "text",
    "text": "📊 GOLD 06:00 UTC | 3758.45\n⏳ QƏRAR: GÖZLƏ — istiqamət aydın deyil (xal +2)"
+  },
+  {
+   "ts": "2026-12-07 08:05:32",
+   "kind": "text",
+   "text": "📊 GOLD 08:00 UTC | 3774.33\n⏳ QƏRAR: GÖZLƏ — BUY istiqaməti təsdiqlənir (xal +6)"
   }
  ],
  "plan_cancel": {
@@ -1272,10 +1277,10 @@
  },
  "last_zone_status": "2026-12-04 20:30:00",
  "dc": {
-  "cand_cnt": 0,
-  "cand": null,
-  "why": "istiqamət aydın deyil (xal +2)",
-  "last_msg_ts": "2026-12-07 06:00:00",
+  "cand_cnt": 1,
+  "cand": "BUY",
+  "why": "xal +6",
+  "last_msg_ts": "2026-12-07 08:00:00",
   "dir": "NONE"
  }
 }
