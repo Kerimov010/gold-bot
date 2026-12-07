@@ -1305,7 +1305,7 @@
  "dc": {
   "cand_cnt": 0,
   "cand": null,
-  "why": "xal +4",
+  "why": "AL aktivdir",
   "last_msg_ts": "2026-12-07 08:45:00",
   "dir": "BUY",
   "veto_keys": {},
