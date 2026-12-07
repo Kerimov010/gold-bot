@@ -1244,6 +1244,11 @@
    "ts": "2026-12-07 04:05:34",
    "kind": "text",
    "text": "📊 GOLD 04:00 UTC | 3770.81\n⏳ QƏRAR: GÖZLƏ — istiqamət aydın deyil (xal -1)"
+  },
+  {
+   "ts": "2026-12-07 06:05:47",
+   "kind": "text",
+   "text": "📊 GOLD 06:00 UTC | 3758.45\n⏳ QƏRAR: GÖZLƏ — istiqamət aydın deyil (xal +2)"
   }
  ],
  "plan_cancel": {
@@ -1270,7 +1275,7 @@
   "cand_cnt": 0,
   "cand": null,
   "why": "istiqamət aydın deyil (xal +2)",
-  "last_msg_ts": "2026-12-07 04:00:00",
+  "last_msg_ts": "2026-12-07 06:00:00",
   "dir": "NONE"
  }
 }
