@@ -1239,6 +1239,11 @@
    "ts": "2026-12-06 22:05:33",
    "kind": "text",
    "text": "⛔ ZONA LƏĞV OLUNDU\nSELL ZONE 3788.27\nSəbəb: M5 şam 14:30 UTC-də 3793.07-dən yuxarı bağlandı (gecikmə ≈ 451 dəq).\nBu zonadan girmə."
+  },
+  {
+   "ts": "2026-12-07 04:05:34",
+   "kind": "text",
+   "text": "📊 GOLD 04:00 UTC | 3770.81\n⏳ QƏRAR: GÖZLƏ — istiqamət aydın deyil (xal -1)"
   }
  ],
  "plan_cancel": {
@@ -1264,8 +1269,8 @@
  "dc": {
   "cand_cnt": 0,
   "cand": null,
-  "why": "istiqamət aydın deyil (xal +2)",
-  "last_msg_ts": "2026-12-06 22:00:00",
+  "why": "istiqamət aydın deyil (xal -1)",
+  "last_msg_ts": "2026-12-07 04:00:00",
   "dir": "NONE"
  }
 }
