@@ -1402,7 +1402,7 @@
     "clear": 0,
     "price": 3776.04,
     "side": "SELL",
-    "ts": "2026-12-08 21:40:00"
+    "ts": "2026-12-08 21:45:00"
    }
   },
   "dirk": "SELL|strong",
@@ -1449,8 +1449,8 @@
  },
  "funnel": {
   "2026-12-08": {
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 18,
-   "veto: Scanner əks istiqaməti göstərir": 4,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 22,
+   "veto: Scanner əks istiqaməti göstərir": 6,
    "GÖZLƏ: qiymət zonaya çatmayıb": 3
   }
  },
