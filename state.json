@@ -1365,7 +1365,7 @@
    "latch": [
     "Scanner əks istiqaməti göstərir"
    ],
-   "clear_cnt": 0
+   "clear_cnt": 1
   }
  ],
  "zone_seen": {
@@ -1399,7 +1399,7 @@
     "reasons": [
      "Scanner əks istiqaməti göstərir"
     ],
-    "clear": 0,
+    "clear": 1,
     "price": 3776.04,
     "side": "SELL",
     "ts": "2026-12-08 21:50:00"
@@ -1449,9 +1449,9 @@
  },
  "funnel": {
   "2026-12-08": {
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 27,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 32,
    "veto: Scanner əks istiqaməti göstərir": 8,
-   "GÖZLƏ: qiymət zonaya çatmayıb": 3
+   "GÖZLƏ: qiymət zonaya çatmayıb": 5
   }
  },
  "nosig_day": "2026-12-08"
