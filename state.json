@@ -1299,35 +1299,17 @@
    "ts": "2026-12-08 10:50:37",
    "kind": "text",
    "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: BUY\n\nSəbəb: aktiv zonalar gözlənilir\n• BUY ZONE 3761.10 | SL 3753.10 | TP1 3767.30 | TP2 3772.10 | KEÇ"
+  },
+  {
+   "ts": "2026-12-08 10:55:30",
+   "kind": "text",
+   "text": "🔴 GOLD KEÇ\n\nİstiqamət: BUY\nZona: 3761.10\n\nSəbəb: Zonanın müddəti bitdi (6 saat).\nBu siqnal artıq aktiv deyil."
   }
  ],
  "plan_cancel": {
   "2026-12-02": 4
  },
- "zones": [
-  {
-   "side": "BUY",
-   "price": 3761.1,
-   "sl": 3753.1,
-   "tp1": 3767.3,
-   "tp2": 3772.1,
-   "sl_d": 8.0,
-   "inval": 3756.3,
-   "score": 6,
-   "fresh": true,
-   "strength": 4,
-   "touches": 0,
-   "key": "BUY:3762",
-   "ts": "2026-12-08 04:45:00",
-   "touched": false,
-   "al_sent": false,
-   "last_dec": "KEÇ",
-   "latch": [
-    "Scanner əks istiqaməti göstərir"
-   ],
-   "clear_cnt": 0
-  }
- ],
+ "zones": [],
  "zone_seen": {
   "BUY:3704": "2026-12-04 15:35:00",
   "BUY:3720": "2026-12-04 16:10:00",
@@ -1344,14 +1326,14 @@
   "BUY:3776": "2026-12-06 22:00:00",
   "BUY:3794": "2026-12-07 09:20:00",
   "BUY:3754": "2026-12-07 11:00:00",
-  "BUY:3762": "2026-12-08 04:45:00"
+  "BUY:3762": "2026-12-08 10:50:00"
  },
  "last_zone_status": "2026-12-04 20:30:00",
  "dc": {
   "cand_cnt": 0,
   "cand": null,
   "why": "M15 BUY (H1 ↔, H4 ↑)",
-  "last_msg_ts": "2026-12-08 10:45:00",
+  "last_msg_ts": "2026-12-08 10:50:00",
   "dir": "BUY",
   "veto_keys": {}
  },
