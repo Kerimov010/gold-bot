@@ -1314,7 +1314,7 @@
     "reasons": [
      "Scanner əks istiqaməti göstərir"
     ],
-    "clear": 0,
+    "clear": 1,
     "price": 3761.1,
     "side": "BUY",
     "ts": "2026-12-08 04:40:00"
