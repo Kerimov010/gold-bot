@@ -1324,6 +1324,11 @@
    "ts": "2026-12-08 18:55:34",
    "kind": "text",
    "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: SELL\n\nSəbəb: keyfiyyətli zona yoxdur (5 səviyyə risk/mükafata görə, 1 səviyyə bal görə)"
+  },
+  {
+   "ts": "2026-12-08 20:55:31",
+   "kind": "text",
+   "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: SELL\n\nSəbəb: keyfiyyətli zona yoxdur (4 səviyyə risk/mükafata görə, 2 səviyyə bal görə)"
   }
  ],
  "plan_cancel": {
@@ -1353,7 +1358,7 @@
   "cand_cnt": 0,
   "cand": null,
   "why": "M15 SELL (H1 ↔, H4 ↑)",
-  "last_msg_ts": "2026-12-08 18:50:00",
+  "last_msg_ts": "2026-12-08 20:50:00",
   "dir": "SELL",
   "veto_keys": {}
  },
