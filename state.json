@@ -1391,7 +1391,7 @@
  "dc": {
   "cand_cnt": 0,
   "cand": null,
-  "why": "M15 SELL (H1 ↔, H4 ↑)",
+  "why": "M15 SELL (H1 ↓, H4 ↑)",
   "last_msg_ts": "2026-12-08 21:35:00",
   "dir": "SELL",
   "veto_keys": {
@@ -1452,7 +1452,7 @@
    "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 32,
    "veto: Scanner əks istiqaməti göstərir": 8,
    "GÖZLƏ: qiymət zonaya çatmayıb": 5,
-   "yeni siqnal bağlı: qeyri-işlək seans": 12
+   "yeni siqnal bağlı: qeyri-işlək seans": 13
   }
  },
  "nosig_day": "2026-12-08"
