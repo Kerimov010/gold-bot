@@ -1294,6 +1294,11 @@
    "ts": "2026-12-08 08:50:38",
    "kind": "text",
    "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: BUY\n\nSəbəb: aktiv zonalar gözlənilir\n• BUY ZONE 3761.10 | SL 3753.10 | TP1 3767.30 | TP2 3772.10 | KEÇ"
+  },
+  {
+   "ts": "2026-12-08 10:50:37",
+   "kind": "text",
+   "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: BUY\n\nSəbəb: aktiv zonalar gözlənilir\n• BUY ZONE 3761.10 | SL 3753.10 | TP1 3767.30 | TP2 3772.10 | KEÇ"
   }
  ],
  "plan_cancel": {
@@ -1346,7 +1351,7 @@
   "cand_cnt": 0,
   "cand": null,
   "why": "M15 BUY (H1 ↔, H4 ↑)",
-  "last_msg_ts": "2026-12-08 08:45:00",
+  "last_msg_ts": "2026-12-08 10:45:00",
   "dir": "BUY",
   "veto_keys": {}
  },
