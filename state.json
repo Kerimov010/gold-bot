@@ -1311,9 +1311,11 @@
    "ts": "2026-12-08 04:45:00",
    "touched": false,
    "al_sent": false,
-   "last_dec": "GÖZLƏ",
-   "latch": [],
-   "clear_cnt": 2
+   "last_dec": "KEÇ",
+   "latch": [
+    "Scanner əks istiqaməti göstərir"
+   ],
+   "clear_cnt": 0
   }
  ],
  "zone_seen": {
