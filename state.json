@@ -1279,12 +1279,37 @@
    "ts": "2026-12-08 04:05:35",
    "kind": "text",
    "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: BUY\n\nSəbəb: keyfiyyətli zona yoxdur (6 səviyyə risk/mükafata görə)"
+  },
+  {
+   "ts": "2026-12-08 04:51:04",
+   "kind": "photo",
+   "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: BUY\nZona: 3761.10 (SL 3753.10 | TP1 3767.30 | TP2 3772.10)\nTəsdiq: Hələ yoxdur\n\nSəbəb: qiymət zonaya çatmayıb (11.1$ aralıq).\n✅ Risk aradan qalxdı.\nAL: yaşıl M5 şam 3761.10-dən yuxarı bağlananda. Ləğv: 3756.30-dən aşağı bağlanarsa."
   }
  ],
  "plan_cancel": {
   "2026-12-02": 4
  },
- "zones": [],
+ "zones": [
+  {
+   "side": "BUY",
+   "price": 3761.1,
+   "sl": 3753.1,
+   "tp1": 3767.3,
+   "tp2": 3772.1,
+   "sl_d": 8.0,
+   "inval": 3756.3,
+   "score": 6,
+   "fresh": true,
+   "strength": 4,
+   "touches": 0,
+   "key": "BUY:3762",
+   "ts": "2026-12-08 04:45:00",
+   "touched": false,
+   "al_sent": false,
+   "last_dec": "GÖZLƏ",
+   "latch": []
+  }
+ ],
  "zone_seen": {
   "BUY:3704": "2026-12-04 15:35:00",
   "BUY:3720": "2026-12-04 16:10:00",
@@ -1300,26 +1325,17 @@
   "SELL:3788": "2026-12-06 22:00:00",
   "BUY:3776": "2026-12-06 22:00:00",
   "BUY:3794": "2026-12-07 09:20:00",
-  "BUY:3754": "2026-12-07 11:00:00"
+  "BUY:3754": "2026-12-07 11:00:00",
+  "BUY:3762": "2026-12-08 04:45:00"
  },
  "last_zone_status": "2026-12-04 20:30:00",
  "dc": {
   "cand_cnt": 0,
   "cand": null,
   "why": "M15 BUY (H1 ↔, H4 ↑)",
-  "last_msg_ts": "2026-12-08 04:00:00",
+  "last_msg_ts": "2026-12-08 04:45:00",
   "dir": "BUY",
-  "veto_keys": {
-   "BUY:3762": {
-    "reasons": [
-     "Scanner əks istiqaməti göstərir"
-    ],
-    "clear": 1,
-    "price": 3761.1,
-    "side": "BUY",
-    "ts": "2026-12-08 04:40:00"
-   }
-  }
+  "veto_keys": {}
  },
  "news": {
   "try": "2026-12-08 04:40:35.250280",
