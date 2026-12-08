@@ -1340,9 +1340,9 @@
  },
  "last_zone_status": "2026-12-04 20:30:00",
  "dc": {
-  "cand_cnt": 0,
-  "cand": null,
-  "why": "M15 SELL (H1 ↔, H4 ↑)",
+  "cand_cnt": 1,
+  "cand": "NONE",
+  "why": "M15 istiqaməti yoxdur",
   "last_msg_ts": "2026-12-08 14:50:00",
   "dir": "SELL",
   "veto_keys": {}
