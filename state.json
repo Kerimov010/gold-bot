@@ -1299,11 +1299,50 @@
  },
  "last_zone_status": "2026-12-04 20:30:00",
  "dc": {
-  "cand_cnt": 0,
-  "cand": null,
-  "why": "istiqamət aydın deyil (xal +0)",
+  "cand_cnt": 1,
+  "cand": "BUY",
+  "why": "M15 BUY (H1 ↔, H4 ↑)",
   "last_msg_ts": "2026-12-07 11:00:00",
   "dir": "NONE",
   "veto_keys": {}
+ },
+ "news": {
+  "try": "2026-12-08 01:20:36.847393",
+  "ts": "2026-12-08 01:20:36.847393",
+  "events": [
+   [
+    "2026-12-09 19:00:00",
+    "Federal Funds Rate"
+   ],
+   [
+    "2026-12-09 19:00:00",
+    "FOMC Economic Projections"
+   ],
+   [
+    "2026-12-09 19:00:00",
+    "FOMC Statement"
+   ],
+   [
+    "2026-12-09 19:30:00",
+    "FOMC Press Conference"
+   ],
+   [
+    "2026-12-10 13:30:00",
+    "Core CPI m/m"
+   ],
+   [
+    "2026-12-10 13:30:00",
+    "Core CPI y/y"
+   ],
+   [
+    "2026-12-10 13:30:00",
+    "CPI m/m"
+   ],
+   [
+    "2026-12-10 13:30:00",
+    "CPI y/y"
+   ]
+  ],
+  "err": null
  }
 }
