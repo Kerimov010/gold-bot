@@ -1330,11 +1330,11 @@
  },
  "last_zone_status": "2026-12-04 20:30:00",
  "dc": {
-  "cand_cnt": 1,
-  "cand": "NONE",
+  "cand_cnt": 0,
+  "cand": null,
   "why": "M15 istiqaməti yoxdur",
   "last_msg_ts": "2026-12-08 10:50:00",
-  "dir": "BUY",
+  "dir": "NONE",
   "veto_keys": {}
  },
  "news": {
