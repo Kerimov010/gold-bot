@@ -1409,8 +1409,8 @@
   "kind": "strong"
  },
  "news": {
-  "try": "2026-12-08 21:40:36.909188",
-  "ts": "2026-12-08 21:40:36.909188",
+  "try": "2026-12-08 22:15:36.991359",
+  "ts": "2026-12-08 22:15:36.991359",
   "events": [
    [
     "2026-12-09 19:00:00",
@@ -1452,7 +1452,7 @@
    "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 32,
    "veto: Scanner əks istiqaməti göstərir": 8,
    "GÖZLƏ: qiymət zonaya çatmayıb": 5,
-   "yeni siqnal bağlı: qeyri-işlək seans": 2
+   "yeni siqnal bağlı: qeyri-işlək seans": 3
   }
  },
  "nosig_day": "2026-12-08"
