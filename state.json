@@ -1309,7 +1309,17 @@
   "why": "M15 BUY (H1 ↔, H4 ↑)",
   "last_msg_ts": "2026-12-08 04:00:00",
   "dir": "BUY",
-  "veto_keys": {}
+  "veto_keys": {
+   "BUY:3762": {
+    "reasons": [
+     "Scanner əks istiqaməti göstərir"
+    ],
+    "clear": 0,
+    "price": 3761.1,
+    "side": "BUY",
+    "ts": "2026-12-08 04:05:00"
+   }
+  }
  },
  "news": {
   "try": "2026-12-08 04:05:34.769765",
