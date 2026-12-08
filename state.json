@@ -1311,11 +1311,9 @@
    "ts": "2026-12-08 04:45:00",
    "touched": false,
    "al_sent": false,
-   "last_dec": "KEÇ",
-   "latch": [
-    "Scanner əks istiqaməti göstərir"
-   ],
-   "clear_cnt": 1
+   "last_dec": "GÖZLƏ",
+   "latch": [],
+   "clear_cnt": 2
   }
  ],
  "zone_seen": {
@@ -1346,8 +1344,8 @@
   "veto_keys": {}
  },
  "news": {
-  "try": "2026-12-08 06:50:33.790110",
-  "ts": "2026-12-08 06:50:33.790110",
+  "try": "2026-12-08 07:20:37.625385",
+  "ts": "2026-12-08 07:20:37.625385",
   "events": [
    [
     "2026-12-09 19:00:00",
