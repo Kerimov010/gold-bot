@@ -1309,6 +1309,11 @@
    "ts": "2026-12-08 12:55:33",
    "kind": "text",
    "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: yoxdur\n\nSəbəb: M15 istiqaməti yoxdur"
+  },
+  {
+   "ts": "2026-12-08 14:55:37",
+   "kind": "text",
+   "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: SELL\n\nSəbəb: keyfiyyətli zona yoxdur (5 səviyyə risk/mükafata görə)"
   }
  ],
  "plan_cancel": {
@@ -1338,7 +1343,7 @@
   "cand_cnt": 0,
   "cand": null,
   "why": "M15 SELL (H1 ↔, H4 ↑)",
-  "last_msg_ts": "2026-12-08 12:50:00",
+  "last_msg_ts": "2026-12-08 14:50:00",
   "dir": "SELL",
   "veto_keys": {}
  },
