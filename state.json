@@ -1304,6 +1304,11 @@
    "ts": "2026-12-08 10:55:30",
    "kind": "text",
    "text": "🔴 GOLD KEÇ\n\nİstiqamət: BUY\nZona: 3761.10\n\nSəbəb: Zonanın müddəti bitdi (6 saat).\nBu siqnal artıq aktiv deyil."
+  },
+  {
+   "ts": "2026-12-08 12:55:33",
+   "kind": "text",
+   "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: yoxdur\n\nSəbəb: M15 istiqaməti yoxdur"
   }
  ],
  "plan_cancel": {
@@ -1333,13 +1338,13 @@
   "cand_cnt": 0,
   "cand": null,
   "why": "M15 istiqaməti yoxdur",
-  "last_msg_ts": "2026-12-08 10:50:00",
+  "last_msg_ts": "2026-12-08 12:50:00",
   "dir": "NONE",
   "veto_keys": {}
  },
  "news": {
-  "try": "2026-12-08 12:25:29.719834",
-  "ts": "2026-12-08 12:25:29.719834",
+  "try": "2026-12-08 12:55:32.553279",
+  "ts": "2026-12-08 12:55:32.553279",
   "events": [
    [
     "2026-12-09 19:00:00",
