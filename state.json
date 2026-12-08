@@ -1361,8 +1361,11 @@
    "ts": "2026-12-08 21:35:00",
    "touched": false,
    "al_sent": false,
-   "last_dec": "GÖZLƏ",
-   "latch": []
+   "last_dec": "KEÇ",
+   "latch": [
+    "Scanner əks istiqaməti göstərir"
+   ],
+   "clear_cnt": 0
   }
  ],
  "zone_seen": {
@@ -1396,10 +1399,10 @@
     "reasons": [
      "Scanner əks istiqaməti göstərir"
     ],
-    "clear": 1,
+    "clear": 0,
     "price": 3776.04,
     "side": "SELL",
-    "ts": "2026-12-08 21:25:00"
+    "ts": "2026-12-08 21:40:00"
    }
   },
   "dirk": "SELL|strong",
@@ -1446,8 +1449,8 @@
  },
  "funnel": {
   "2026-12-08": {
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 14,
-   "veto: Scanner əks istiqaməti göstərir": 2,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 18,
+   "veto: Scanner əks istiqaməti göstərir": 4,
    "GÖZLƏ: qiymət zonaya çatmayıb": 3
   }
  },
