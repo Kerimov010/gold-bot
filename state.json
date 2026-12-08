@@ -1329,6 +1329,11 @@
    "ts": "2026-12-08 20:55:31",
    "kind": "text",
    "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: SELL\n\nSəbəb: keyfiyyətli zona yoxdur (4 səviyyə risk/mükafata görə, 2 səviyyə bal görə)"
+  },
+  {
+   "ts": "2026-12-08 21:33:12",
+   "kind": "text",
+   "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: SELL\n\nSəbəb: bu gün hələ AL siqnalı olmayıb\nƏsas bloklayıcılar (bu gün):\n• zona yoxdur: risk/mükafat 1:1.5-dən aşağı ×5\n• veto: Scanner əks istiqaməti göstərir ×2"
   }
  ],
  "plan_cancel": {
@@ -1360,7 +1365,28 @@
   "why": "M15 SELL (H1 ↔, H4 ↑)",
   "last_msg_ts": "2026-12-08 20:50:00",
   "dir": "SELL",
-  "veto_keys": {}
+  "veto_keys": {
+   "SELL:3772": {
+    "reasons": [
+     "Scanner əks istiqaməti göstərir"
+    ],
+    "clear": 0,
+    "price": 3772.36,
+    "side": "SELL",
+    "ts": "2026-12-08 21:25:00"
+   },
+   "SELL:3776": {
+    "reasons": [
+     "Scanner əks istiqaməti göstərir"
+    ],
+    "clear": 0,
+    "price": 3776.04,
+    "side": "SELL",
+    "ts": "2026-12-08 21:25:00"
+   }
+  },
+  "dirk": "SELL|strong",
+  "kind": "strong"
  },
  "news": {
   "try": "2026-12-08 21:05:46.748599",
@@ -1400,5 +1426,12 @@
    ]
   ],
   "err": null
- }
+ },
+ "funnel": {
+  "2026-12-08": {
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 5,
+   "veto: Scanner əks istiqaməti göstərir": 2
+  }
+ },
+ "nosig_day": "2026-12-08"
 }
