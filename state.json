@@ -1284,6 +1284,11 @@
    "ts": "2026-12-08 04:51:04",
    "kind": "photo",
    "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: BUY\nZona: 3761.10 (SL 3753.10 | TP1 3767.30 | TP2 3772.10)\nTəsdiq: Hələ yoxdur\n\nSəbəb: qiymət zonaya çatmayıb (11.1$ aralıq).\n✅ Risk aradan qalxdı.\nAL: yaşıl M5 şam 3761.10-dən yuxarı bağlananda. Ləğv: 3756.30-dən aşağı bağlanarsa."
+  },
+  {
+   "ts": "2026-12-08 06:50:34",
+   "kind": "text",
+   "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: BUY\n\nSəbəb: aktiv zonalar gözlənilir\n• BUY ZONE 3761.10 | SL 3753.10 | TP1 3767.30 | TP2 3772.10 | KEÇ"
   }
  ],
  "plan_cancel": {
@@ -1310,7 +1315,7 @@
    "latch": [
     "Scanner əks istiqaməti göstərir"
    ],
-   "clear_cnt": 0
+   "clear_cnt": 1
   }
  ],
  "zone_seen": {
@@ -1336,13 +1341,13 @@
   "cand_cnt": 0,
   "cand": null,
   "why": "M15 BUY (H1 ↔, H4 ↑)",
-  "last_msg_ts": "2026-12-08 04:45:00",
+  "last_msg_ts": "2026-12-08 06:45:00",
   "dir": "BUY",
   "veto_keys": {}
  },
  "news": {
-  "try": "2026-12-08 06:15:37.366124",
-  "ts": "2026-12-08 06:15:37.366124",
+  "try": "2026-12-08 06:50:33.790110",
+  "ts": "2026-12-08 06:50:33.790110",
   "events": [
    [
     "2026-12-09 19:00:00",
