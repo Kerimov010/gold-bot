@@ -1485,14 +1485,24 @@
     "price": 3735.8,
     "side": "BUY",
     "ts": "2026-12-09 06:05:00"
+   },
+   "BUY:3762": {
+    "reasons": [
+     "Scanner əks istiqaməti göstərir",
+     "SL (8.0$) M15 ATR-dən (10.1$) kiçikdir, bazar çox dəyişkəndir"
+    ],
+    "clear": 0,
+    "price": 3761.1,
+    "side": "BUY",
+    "ts": "2026-12-09 18:05:00"
    }
   },
   "dirk": "BUY|strong",
   "kind": "strong"
  },
  "news": {
-  "try": "2026-12-09 17:40:33.831635",
-  "ts": "2026-12-09 17:40:33.831635",
+  "try": "2026-12-09 18:10:39.720557",
+  "ts": "2026-12-09 18:10:39.720557",
   "events": [
    [
     "2026-12-09 19:00:00",
@@ -1539,7 +1549,7 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 2,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 1364,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 1370,
    "zona yoxdur: yaxında səviyyə yoxdur": 182,
    "veto(pullback): Qiymət giriş zonasından uzaqlaşıb": 2,
    "veto(pullback): SL çox genişdir": 1,
@@ -1548,8 +1558,8 @@
    "veto(pullback): SL": 3,
    "veto(pullback): Scanner əks istiqaməti göstərir": 2,
    "veto: M hələ BUY təsdiq etmir": 1,
-   "veto: Scanner əks istiqaməti göstərir": 2,
-   "veto: SL": 2
+   "veto: Scanner əks istiqaməti göstərir": 3,
+   "veto: SL": 3
   }
  },
  "nosig_day": "2026-12-09"
