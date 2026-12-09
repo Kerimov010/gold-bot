@@ -1588,8 +1588,8 @@
    "AL": 2,
    "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 1409,
    "zona yoxdur: yaxında səviyyə yoxdur": 186,
-   "veto(pullback): Qiymət giriş zonasından uzaqlaşıb": 3,
-   "veto(pullback): SL çox genişdir": 2,
+   "veto(pullback): Qiymət giriş zonasından uzaqlaşıb": 4,
+   "veto(pullback): SL çox genişdir": 3,
    "veto(pullback): TP-yə məsafə / risk-mükafat zəifdir": 2,
    "veto(pullback): eyni zonadan yaxın vaxtda siqnal verilib": 4,
    "veto(pullback): SL": 3,
@@ -1601,7 +1601,7 @@
    "veto: M hələ SELL təsdiq etmir": 1,
    "veto: H əks istiqamətdədir, əlavə güclü təsdiq yoxd": 1,
    "veto: volatillik yüksəkdir və impuls güclüdür": 1,
-   "veto(pullback): yüksək volatillik və zəif zona": 1
+   "veto(pullback): yüksək volatillik və zəif zona": 2
   }
  },
  "nosig_day": "2026-12-09",
