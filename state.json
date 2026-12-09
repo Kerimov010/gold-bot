@@ -1437,6 +1437,11 @@
    "ts": "2026-12-09 18:30:44",
    "kind": "text",
    "text": "🔴 GOLD KEÇ\n\nİstiqamət: BUY\n\nSəbəb: Federal Funds Rate xəbəri ətrafındadır, yeni siqnal verilmir"
+  },
+  {
+   "ts": "2026-12-09 20:05:37",
+   "kind": "text",
+   "text": "🔴 GOLD KEÇ\n\nİstiqamət: SELL\n\nSəbəb: FOMC Press Conference xəbəri ətrafındadır, yeni siqnal verilmir"
   }
  ],
  "plan_cancel": {
@@ -1573,9 +1578,9 @@
    "veto: M hələ BUY təsdiq etmir": 1,
    "veto: Scanner əks istiqaməti göstərir": 7,
    "veto: SL": 11,
-   "yeni siqnal bağlı: xəbər": 20
+   "yeni siqnal bağlı: xəbər": 21
   }
  },
  "nosig_day": "2026-12-09",
- "news_sent": "2026-12-09 19:00:00"
+ "news_sent": "2026-12-09 19:30:00"
 }
