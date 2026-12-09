@@ -1442,6 +1442,11 @@
    "ts": "2026-12-09 20:05:37",
    "kind": "text",
    "text": "🔴 GOLD KEÇ\n\nİstiqamət: SELL\n\nSəbəb: FOMC Press Conference xəbəri ətrafındadır, yeni siqnal verilmir"
+  },
+  {
+   "ts": "2026-12-09 20:35:36",
+   "kind": "text",
+   "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: SELL\n\nSəbəb: keyfiyyətli zona yoxdur (7 səviyyə risk/mükafata görə)\n📊 Bu gün bloklayıcılar:\n• zona yoxdur: risk/mükafat 1:1.5-dən aşağı ×1397\n• zona yoxdur: yaxında səviyyə yoxdur ×183\n• yeni siqnal bağlı: xəbər ×26"
   }
  ],
  "plan_cancel": {
@@ -1474,7 +1479,7 @@
   "cand_cnt": 0,
   "cand": null,
   "why": "M15 SELL (H1 ↑, H4 ↑)",
-  "last_msg_ts": "2026-12-09 17:00:00",
+  "last_msg_ts": "2026-12-09 20:30:00",
   "dir": "SELL",
   "veto_keys": {
    "SELL:3776": {
@@ -1567,8 +1572,8 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 2,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 1390,
-   "zona yoxdur: yaxında səviyyə yoxdur": 182,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 1397,
+   "zona yoxdur: yaxında səviyyə yoxdur": 183,
    "veto(pullback): Qiymət giriş zonasından uzaqlaşıb": 2,
    "veto(pullback): SL çox genişdir": 1,
    "veto(pullback): TP-yə məsafə / risk-mükafat zəifdir": 2,
