@@ -1605,5 +1605,36 @@
   }
  },
  "nosig_day": "2026-12-09",
- "news_sent": "2026-12-09 19:30:00"
+ "news_sent": "2026-12-09 19:30:00",
+ "zones2": [
+  {
+   "side": "BUY",
+   "price": 3823.65,
+   "sl": 3811.65,
+   "tp1": 3835.65,
+   "tp2": 3847.65,
+   "sl_d": 12.0,
+   "inval": 3816.45,
+   "strength": 8,
+   "fresh": false,
+   "touches": 2,
+   "short": false,
+   "ts": "2026-12-09 21:40:00"
+  },
+  {
+   "side": "BUY",
+   "price": 3816.79,
+   "sl": 3804.79,
+   "tp1": 3820.59,
+   "tp2": 3823.19,
+   "sl_d": 12.0,
+   "inval": 3809.59,
+   "strength": 4,
+   "fresh": false,
+   "touches": 1,
+   "short": true,
+   "ts": "2026-12-09 21:40:00"
+  }
+ ],
+ "zseen": []
 }
