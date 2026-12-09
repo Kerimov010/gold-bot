@@ -1417,6 +1417,11 @@
    "ts": "2026-12-09 11:05:34",
    "kind": "text",
    "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: BUY\n\nSəbəb: keyfiyyətli zona yoxdur (8 səviyyə risk/mükafata görə)\n📊 Bu gün bloklayıcılar:\n• zona yoxdur: risk/mükafat 1:1.5-dən aşağı ×804\n• zona yoxdur: yaxında səviyyə yoxdur ×98\n• yeni siqnal bağlı: qeyri-işlək seans ×14"
+  },
+  {
+   "ts": "2026-12-09 13:05:40",
+   "kind": "text",
+   "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: BUY\n\nSəbəb: keyfiyyətli zona yoxdur (8 səviyyə risk/mükafata görə)\n📊 Bu gün bloklayıcılar:\n• zona yoxdur: risk/mükafat 1:1.5-dən aşağı ×986\n• zona yoxdur: yaxında səviyyə yoxdur ×123\n• yeni siqnal bağlı: qeyri-işlək seans ×14"
   }
  ],
  "plan_cancel": {
@@ -1448,7 +1453,7 @@
   "cand_cnt": 0,
   "cand": null,
   "why": "M15 BUY (H1 ↔, H4 ↑)",
-  "last_msg_ts": "2026-12-09 11:00:00",
+  "last_msg_ts": "2026-12-09 13:00:00",
   "dir": "BUY",
   "veto_keys": {
    "SELL:3776": {
@@ -1523,8 +1528,8 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 2,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 978,
-   "zona yoxdur: yaxında səviyyə yoxdur": 122,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 986,
+   "zona yoxdur: yaxında səviyyə yoxdur": 123,
    "veto(pullback): Qiymət giriş zonasından uzaqlaşıb": 2,
    "veto(pullback): SL çox genişdir": 1,
    "veto(pullback): TP-yə məsafə / risk-mükafat zəifdir": 2,
