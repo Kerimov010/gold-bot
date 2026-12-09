@@ -1472,15 +1472,15 @@
   "BUY:3762": "2026-12-08 10:50:00",
   "SELL:3772": "2026-12-09 02:30:00",
   "SELL:3750": "2026-12-09 03:00:00",
-  "BUY:3798": "2026-12-09 15:10:00"
+  "BUY:3798": "2026-12-09 20:45:00"
  },
  "last_zone_status": "2026-12-04 20:30:00",
  "dc": {
-  "cand_cnt": 1,
-  "cand": "BUY|weak",
+  "cand_cnt": 0,
+  "cand": null,
   "why": "M15 zəif BUY (H1 ↑, H4 ↑)",
   "last_msg_ts": "2026-12-09 20:30:00",
-  "dir": "SELL",
+  "dir": "BUY",
   "veto_keys": {
    "SELL:3776": {
     "reasons": [
@@ -1533,8 +1533,8 @@
     "ts": "2026-12-09 20:40:00"
    }
   },
-  "dirk": "SELL|strong",
-  "kind": "strong"
+  "dirk": "BUY|weak",
+  "kind": "weak"
  },
  "news": {
   "try": "2026-12-09 20:25:32.879275",
@@ -1585,7 +1585,7 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 2,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 1405,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 1407,
    "zona yoxdur: yaxında səviyyə yoxdur": 184,
    "veto(pullback): Qiymət giriş zonasından uzaqlaşıb": 2,
    "veto(pullback): SL çox genişdir": 1,
