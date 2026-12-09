@@ -1443,7 +1443,7 @@
  "dc": {
   "cand_cnt": 0,
   "cand": null,
-  "why": "AL aktivdir",
+  "why": "M15 SELL (H1 ↓, H4 ↑)",
   "last_msg_ts": "2026-12-09 02:30:00",
   "dir": "SELL",
   "veto_keys": {
@@ -1509,7 +1509,7 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 2,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 82,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 85,
    "zona yoxdur: yaxında səviyyə yoxdur": 7
   }
  },
