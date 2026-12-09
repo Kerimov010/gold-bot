@@ -1,6 +1,20 @@
 {
- "next_id": 16,
- "open": [],
+ "next_id": 17,
+ "open": [
+  {
+   "id": 16,
+   "ts": "2026-12-09 01:00:00",
+   "side": "SELL",
+   "label": "SELL ZONE",
+   "zone": 3772.36,
+   "entry": 3769.7354,
+   "tp1_notified": false,
+   "sl_d": 7.6,
+   "tp1_d": 5.9,
+   "tp2_d": 12.7,
+   "score": 65
+  }
+ ],
  "closed": [
   {
    "id": 1,
@@ -1339,6 +1353,11 @@
    "ts": "2026-12-08 21:40:38",
    "kind": "photo",
    "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: SELL\nZona: 3772.36 (SL 3779.56 | TP1 3766.76 | TP2 3761.56)\nTəsdiq: Hələ yoxdur\n\nSəbəb: qiymət zonaya çatmayıb (17.1$ aralıq).\n✅ Risk aradan qalxdı.\nAL: qırmızı M5 şam 3772.36-dən aşağı bağlananda. Ləğv: 3776.68-dən yuxarı bağlanarsa."
+  },
+  {
+   "ts": "2026-12-09 01:05:36",
+   "kind": "photo",
+   "text": "🔴 GOLD SELL  #16\n\nENTRY:  3769.74\nSL:     3777.34\nTP1:    3763.84\nTP2:    3757.04\n\nTrend: M15 SELL (H1 ↓, H4 ↑)\nTəsdiq: M5 SELL\nZona: Təsdiqləndi (3772.36)\nScanner: Mənfi\nSkeptic: Keçdi\n\nKeyfiyyət: 65/100\nSəbəb: M5 şam zonadan aşağı güclü bağlandı\n🧐 H4 əks istiqamətdədir; Scanner əks siqnal verir, amma M5 təsdiqi var; bias əks tərəfdədir\nTP1 vurulanda SL girişə çəkilir."
   }
  ],
  "plan_cancel": {
@@ -1359,13 +1378,12 @@
    "touches": 13,
    "key": "SELL:3772",
    "ts": "2026-12-08 21:35:00",
-   "touched": false,
-   "al_sent": false,
-   "last_dec": "KEÇ",
-   "latch": [
-    "Scanner əks istiqaməti göstərir"
-   ],
-   "clear_cnt": 1
+   "touched": true,
+   "al_sent": true,
+   "last_dec": "AL",
+   "latch": [],
+   "clear_cnt": 2,
+   "kec_ann": false
   }
  ],
  "zone_seen": {
@@ -1392,7 +1410,7 @@
   "cand_cnt": 0,
   "cand": null,
   "why": "M15 SELL (H1 ↓, H4 ↑)",
-  "last_msg_ts": "2026-12-08 21:35:00",
+  "last_msg_ts": "2026-12-09 01:00:00",
   "dir": "SELL",
   "veto_keys": {
    "SELL:3776": {
@@ -1406,11 +1424,15 @@
    }
   },
   "dirk": "SELL|strong",
-  "kind": "strong"
+  "kind": "strong",
+  "lock": {
+   "side": "SELL",
+   "until": "2026-12-09 02:30:00"
+  }
  },
  "news": {
-  "try": "2026-12-09 00:30:51.059543",
-  "ts": "2026-12-09 00:30:51.059543",
+  "try": "2026-12-09 01:05:34.497204",
+  "ts": "2026-12-09 01:05:34.497204",
   "events": [
    [
     "2026-12-09 19:00:00",
@@ -1455,7 +1477,9 @@
    "yeni siqnal bağlı: qeyri-işlək seans": 25
   },
   "2026-12-09": {
-   "yeni siqnal bağlı: qeyri-işlək seans": 14
+   "yeni siqnal bağlı: qeyri-işlək seans": 14,
+   "AL": 1,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 4
   }
  },
  "nosig_day": "2026-12-08"
