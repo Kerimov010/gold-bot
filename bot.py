@@ -46,7 +46,7 @@ SL_MAX = float(os.environ.get("SL_MAX", "8.0"))
 CLUSTER = 4.0
 LEVEL_BUFFER = 0.5                     # TP səviyyənin bu qədər qarşısında
 MAX_HOLD = 72                          # şam (6 saat)
-MAX_PRICE_DRIFT = float(os.environ.get("MAX_PRICE_DRIFT", "4.0"))   # zonadan icazə verilən maksimum məsafə ($)
+MAX_PRICE_DRIFT = float(os.environ.get("MAX_PRICE_DRIFT", "3.0"))   # zonadan icazə verilən maksimum məsafə ($)
 ZONE_REPEAT_DIST = 6.0
 ZONE_REPEAT_HOURS = 4
 STATE_FILE = os.environ.get("STATE_FILE", "state.json")
@@ -973,7 +973,9 @@ def plan_levels(ana, side, z, entry):
     sl = round(max(base["sl"], beyond + buf), 1)
     k = sl / SL
     tp1, tp2 = round(TP1 * k, 1), round(TP2 * k, 1)
-    lv = [l for l in ana["levels"] if l["strength"] >= ZONE_CAP_STRENGTH
+    tr_ = ana["trends"]
+    cap_s = ZONE_CAP_STRENGTH if (tr_.get("H1") == side and tr_.get("H4") == side) else ZONE_CAP_STRENGTH - 1
+    lv = [l for l in ana["levels"] if l["strength"] >= cap_s
           and ((l["price"] > entry + 1.0) if side == "BUY" else (l["price"] < entry - 1.0))]
     L = min(lv, key=lambda l: abs(l["price"] - entry)) if lv else None
     if L is not None:
@@ -1048,6 +1050,10 @@ def m5_confirm(df, zn, price, atr15=None):
     tk = [k for k in range(1, TOUCH_WINDOW + 1)
           if (buy and df["low"].iloc[-k] <= z + tol) or ((not buy) and df["high"].iloc[-k] >= z - tol)]
     first_k = max(tk) if tk else None
+    approach = True                      # qiymət zonaya DÜZGÜN tərəfdən yaxınlaşıb? (BUY: yuxarıdan, SELL: aşağıdan)
+    if first_k is not None and len(df) > first_k + 1:
+        pc = float(df["close"].iloc[-(first_k + 1)])
+        approach = (pc > z) if buy else (pc < z)
     confirm = strong = False
     body = 0.0
     for k in (1, 2, 3):
@@ -1064,11 +1070,11 @@ def m5_confirm(df, zn, price, atr15=None):
             ok = c.close < z and c.close < c.open and (bd >= 0.35 or up_w >= 0.5)
             st = ok and ((c.close < p.low and bd >= 0.5) or up_w >= 0.55)
             kept = all(df["close"].iloc[-j] < z for j in range(1, k))
-        if ok and kept and first_k is not None and first_k >= k:
+        if ok and kept and approach and first_k is not None and first_k >= k:
             confirm, strong, body = True, bool(st), bd
             break
     beyond = (price - z) if buy else (z - price)
-    return {"touched": bool(tk), "confirm": confirm, "strong": strong, "beyond": float(beyond), "body": float(body)}
+    return {"touched": bool(tk), "approach": approach, "confirm": confirm, "strong": strong, "beyond": float(beyond), "body": float(body)}
 
 
 # ---------------- SKEPTIC ----------------
@@ -1130,6 +1136,8 @@ def skeptic(df, ana, zn, scan, news, plan, m5, touched, state, t):
         veto.append(f"SL çox genişdir ({plan['sl']:.1f}$)")
     elif a15 and plan["sl"] > 3.5 * a15:
         veto.append("SL bazar dəyişkənliyinə görə çox genişdir")
+    if a15 and plan["sl"] < 1.0 * a15:
+        veto.append(f"SL ({plan['sl']:.1f}$) M15 ATR-dən ({a15:.1f}$) kiçikdir, bazar çox dəyişkəndir")
     # TP-yə məsafə + risk/mükafat
     if not rr_ok(plan):
         veto.append(f"TP-yə məsafə / risk-mükafat zəifdir (SL {plan['sl']:.1f}$, TP1 {plan['tp1']:.1f}$, TP2 {plan['tp2']:.1f}$)")
@@ -1189,13 +1197,16 @@ def eval_zone(state, df, ana, zn, scan, news, t):
     if ZONE_AL and m5["touched"] and m5["confirm"] and 0 <= m5["beyond"] <= MAX_PRICE_DRIFT:
         q, parts = quality100(ana, zn, plan, scan, news, m5, kind)
         r["q"], r["parts"] = q, parts
-        if q >= MIN_QUALITY:
+        need = MIN_QUALITY + (8 if ana["trends"]["H4"] == ("SELL" if side == "BUY" else "BUY") else 0)
+        if q >= need:
             r.update(dec="AL", why="M5 şam zonadan " + ("yuxarı" if side == "BUY" else "aşağı") + " güclü bağlandı"
                      if m5["strong"] else "M5 şam zonadan " + ("yuxarı" if side == "BUY" else "aşağı") + " bağlandı")
         else:
-            r.update(dec="GÖZLƏ", why=f"keyfiyyət balı {q}/100 (minimum {MIN_QUALITY})")
+            r.update(dec="GÖZLƏ", why=f"keyfiyyət balı {q}/100 (minimum {need})")
     elif not m5["touched"]:
         r.update(dec="GÖZLƏ", why=f"qiymət zonaya çatmayıb ({abs(price - z):.1f}$ aralıq)")
+    elif not m5["approach"]:
+        r.update(dec="GÖZLƏ", why="qiymət zonaya əks tərəfdən yaxınlaşıb (qırılmadır, reaksiya deyil); geri test gözlənilir")
     elif ana["trends"]["M5"] == ("SELL" if side == "BUY" else "BUY"):
         r.update(dec="GÖZLƏ", why=f"M15 {side}, M5 hələ əks istiqamətdədir; M5 təsdiqi gözlənilir")
     else:
