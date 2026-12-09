@@ -1,20 +1,6 @@
 {
  "next_id": 17,
- "open": [
-  {
-   "id": 16,
-   "ts": "2026-12-09 01:00:00",
-   "side": "SELL",
-   "label": "SELL ZONE",
-   "zone": 3772.36,
-   "entry": 3769.7354,
-   "tp1_notified": false,
-   "sl_d": 7.6,
-   "tp1_d": 5.9,
-   "tp2_d": 12.7,
-   "score": 65
-  }
- ],
+ "open": [],
  "closed": [
   {
    "id": 1,
@@ -166,6 +152,20 @@
    "vol": false,
    "gross": -9.0,
    "closed_at": "2026-11-27"
+  },
+  {
+   "id": 16,
+   "ts": "2026-12-09 01:00:00",
+   "side": "SELL",
+   "label": "SELL ZONE",
+   "outcome": "BE",
+   "entry": 3769.7354,
+   "score": 65,
+   "sl_d": 7.6,
+   "tp1": true,
+   "gross": 2.95,
+   "closed_at": "2026-12-09",
+   "closed_ts": "2026-12-09 01:05:00"
   }
  ],
  "last_daily": "2026-12-02",
@@ -1358,6 +1358,11 @@
    "ts": "2026-12-09 01:05:36",
    "kind": "photo",
    "text": "🔴 GOLD SELL  #16\n\nENTRY:  3769.74\nSL:     3777.34\nTP1:    3763.84\nTP2:    3757.04\n\nTrend: M15 SELL (H1 ↓, H4 ↑)\nTəsdiq: M5 SELL\nZona: Təsdiqləndi (3772.36)\nScanner: Mənfi\nSkeptic: Keçdi\n\nKeyfiyyət: 65/100\nSəbəb: M5 şam zonadan aşağı güclü bağlandı\n🧐 H4 əks istiqamətdədir; Scanner əks siqnal verir, amma M5 təsdiqi var; bias əks tərəfdədir\nTP1 vurulanda SL girişə çəkilir."
+  },
+  {
+   "ts": "2026-12-09 01:10:38",
+   "kind": "text",
+   "text": "🟡 #16 SELL: girişə qayıtdı, qalanı bağla (+3.0$)."
   }
  ],
  "plan_cancel": {
@@ -1409,7 +1414,7 @@
  "dc": {
   "cand_cnt": 0,
   "cand": null,
-  "why": "M15 SELL (H1 ↓, H4 ↑)",
+  "why": "AL aktivdir",
   "last_msg_ts": "2026-12-09 01:00:00",
   "dir": "SELL",
   "veto_keys": {
@@ -1479,7 +1484,8 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 1,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 4
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 8,
+   "zona yoxdur: yaxında səviyyə yoxdur": 1
   }
  },
  "nosig_day": "2026-12-08"
