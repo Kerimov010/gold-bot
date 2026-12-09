@@ -1519,8 +1519,8 @@
   "kind": "strong"
  },
  "news": {
-  "try": "2026-12-09 19:50:38.786862",
-  "ts": "2026-12-09 19:50:38.786862",
+  "try": "2026-12-09 20:25:32.879275",
+  "ts": "2026-12-09 20:25:32.879275",
   "events": [
    [
     "2026-12-09 19:00:00",
@@ -1578,7 +1578,7 @@
    "veto: M hələ BUY təsdiq etmir": 1,
    "veto: Scanner əks istiqaməti göstərir": 7,
    "veto: SL": 11,
-   "yeni siqnal bağlı: xəbər": 24
+   "yeni siqnal bağlı: xəbər": 25
   }
  },
  "nosig_day": "2026-12-09",
