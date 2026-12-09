@@ -1425,11 +1425,11 @@
  },
  "last_zone_status": "2026-12-04 20:30:00",
  "dc": {
-  "cand_cnt": 1,
-  "cand": "RANGE|range",
+  "cand_cnt": 0,
+  "cand": null,
   "why": "M15 aydın deyil (diapazon): yalnız güclü zonalarda reaksiya yoxlanılır",
   "last_msg_ts": "2026-12-09 03:00:00",
-  "dir": "SELL",
+  "dir": "RANGE",
   "veto_keys": {
    "SELL:3776": {
     "reasons": [
@@ -1441,8 +1441,8 @@
     "ts": "2026-12-08 21:50:00"
    }
   },
-  "dirk": "SELL|strong",
-  "kind": "strong"
+  "dirk": "RANGE|range",
+  "kind": "range"
  },
  "news": {
   "try": "2026-12-09 04:20:37.983135",
@@ -1493,8 +1493,8 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 2,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 237,
-   "zona yoxdur: yaxında səviyyə yoxdur": 26,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 243,
+   "zona yoxdur: yaxında səviyyə yoxdur": 27,
    "veto(pullback): Qiymət giriş zonasından uzaqlaşıb": 2,
    "veto(pullback): SL çox genişdir": 1,
    "veto(pullback): TP-yə məsafə / risk-mükafat zəifdir": 2,
