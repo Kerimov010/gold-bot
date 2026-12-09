@@ -1,6 +1,20 @@
 {
- "next_id": 17,
- "open": [],
+ "next_id": 18,
+ "open": [
+  {
+   "id": 17,
+   "ts": "2026-12-09 01:55:00",
+   "side": "SELL",
+   "label": "SELL ZONE",
+   "zone": 3749.14,
+   "entry": 3745.66336,
+   "tp1_notified": false,
+   "sl_d": 8.0,
+   "tp1_d": 6.2,
+   "tp2_d": 13.3,
+   "score": 85
+  }
+ ],
  "closed": [
   {
    "id": 1,
@@ -1363,6 +1377,11 @@
    "ts": "2026-12-09 01:10:38",
    "kind": "text",
    "text": "🟡 #16 SELL: girişə qayıtdı, qalanı bağla (+3.0$)."
+  },
+  {
+   "ts": "2026-12-09 02:00:44",
+   "kind": "photo",
+   "text": "🔴 GOLD SELL  #17\n\nENTRY:  3745.66\nSL:     3753.66\nTP1:    3739.46\nTP2:    3732.36\n\nTrend: M15 SELL (H1 ↓, H4 ↑)\nTəsdiq: M5 SELL\nZona: Təsdiqləndi (3749.14)\nScanner: Müsbət\nSkeptic: Keçdi\n\nKeyfiyyət: 85/100\nSəbəb: M5 şam zonadan aşağı güclü bağlandı\n🧐 H4 əks istiqamətdədir\nTP1 vurulanda SL girişə çəkilir."
   }
  ],
  "plan_cancel": {
@@ -1389,6 +1408,26 @@
    "latch": [],
    "clear_cnt": 2,
    "kec_ann": false
+  },
+  {
+   "side": "SELL",
+   "price": 3749.14,
+   "sl": 3757.14,
+   "tp1": 3742.94,
+   "tp2": 3735.84,
+   "sl_d": 8.0,
+   "inval": 3753.94,
+   "score": 5,
+   "fresh": false,
+   "strength": 12,
+   "touches": 2,
+   "key": "SELL:3750",
+   "ts": "2026-12-09 01:55:00",
+   "touched": false,
+   "al_sent": true,
+   "last_dec": "AL",
+   "latch": [],
+   "kec_ann": false
   }
  ],
  "zone_seen": {
@@ -1408,14 +1447,15 @@
   "BUY:3794": "2026-12-07 09:20:00",
   "BUY:3754": "2026-12-07 11:00:00",
   "BUY:3762": "2026-12-08 10:50:00",
-  "SELL:3772": "2026-12-08 21:35:00"
+  "SELL:3772": "2026-12-08 21:35:00",
+  "SELL:3750": "2026-12-09 01:55:00"
  },
  "last_zone_status": "2026-12-04 20:30:00",
  "dc": {
   "cand_cnt": 0,
   "cand": null,
   "why": "AL aktivdir",
-  "last_msg_ts": "2026-12-09 01:00:00",
+  "last_msg_ts": "2026-12-09 01:55:00",
   "dir": "SELL",
   "veto_keys": {
    "SELL:3776": {
@@ -1432,7 +1472,7 @@
   "kind": "strong",
   "lock": {
    "side": "SELL",
-   "until": "2026-12-09 02:30:00"
+   "until": "2026-12-09 03:25:00"
   }
  },
  "news": {
@@ -1483,8 +1523,8 @@
   },
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
-   "AL": 1,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 52,
+   "AL": 2,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 56,
    "zona yoxdur: yaxında səviyyə yoxdur": 7
   }
  },
