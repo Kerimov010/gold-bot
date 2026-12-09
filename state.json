@@ -1465,8 +1465,8 @@
   "kind": "strong"
  },
  "news": {
-  "try": "2026-12-09 08:15:45.306432",
-  "ts": "2026-12-09 07:45:34.327273",
+  "try": "2026-12-09 08:25:28.504930",
+  "ts": "2026-12-09 08:25:28.504930",
   "events": [
    [
     "2026-12-09 19:00:00",
@@ -1501,7 +1501,7 @@
     "CPI y/y"
    ]
   ],
-  "err": "HTTPError('429 Client Error: Too Many Requests for url: https://nfs.faireconomy.media/ff_calendar_thisweek.json')"
+  "err": null
  },
  "funnel": {
   "2026-12-08": {
@@ -1513,8 +1513,8 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 2,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 550,
-   "zona yoxdur: yaxında səviyyə yoxdur": 63,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 558,
+   "zona yoxdur: yaxında səviyyə yoxdur": 64,
    "veto(pullback): Qiymət giriş zonasından uzaqlaşıb": 2,
    "veto(pullback): SL çox genişdir": 1,
    "veto(pullback): TP-yə məsafə / risk-mükafat zəifdir": 2,
