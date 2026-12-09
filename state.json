@@ -1436,8 +1436,8 @@
   }
  },
  "news": {
-  "try": "2026-12-09 01:05:34.497204",
-  "ts": "2026-12-09 01:05:34.497204",
+  "try": "2026-12-09 01:40:37.926257",
+  "ts": "2026-12-09 01:40:37.926257",
   "events": [
    [
     "2026-12-09 19:00:00",
@@ -1484,8 +1484,8 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 1,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 31,
-   "zona yoxdur: yaxında səviyyə yoxdur": 3
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 36,
+   "zona yoxdur: yaxında səviyyə yoxdur": 4
   }
  },
  "nosig_day": "2026-12-08"
