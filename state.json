@@ -1538,8 +1538,8 @@
   "kind": "strong"
  },
  "news": {
-  "try": "2026-12-09 20:55:33.199343",
-  "ts": "2026-12-09 20:55:33.199343",
+  "try": "2026-12-09 21:25:38.450536",
+  "ts": "2026-12-09 21:25:38.450536",
   "events": [
    [
     "2026-12-09 19:00:00",
@@ -1586,13 +1586,13 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 2,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 1410,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 1411,
    "zona yoxdur: yaxında səviyyə yoxdur": 186,
    "veto(pullback): Qiymət giriş zonasından uzaqlaşıb": 4,
    "veto(pullback): SL çox genişdir": 3,
    "veto(pullback): TP-yə məsafə / risk-mükafat zəifdir": 2,
    "veto(pullback): eyni zonadan yaxın vaxtda siqnal verilib": 4,
-   "veto(pullback): SL": 4,
+   "veto(pullback): SL": 5,
    "veto(pullback): Scanner əks istiqaməti göstərir": 2,
    "veto: M hələ BUY təsdiq etmir": 1,
    "veto: Scanner əks istiqaməti göstərir": 8,
@@ -1601,7 +1601,7 @@
    "veto: M hələ SELL təsdiq etmir": 1,
    "veto: H əks istiqamətdədir, əlavə güclü təsdiq yoxd": 1,
    "veto: volatillik yüksəkdir və impuls güclüdür": 1,
-   "veto(pullback): yüksək volatillik və zəif zona": 3
+   "veto(pullback): yüksək volatillik və zəif zona": 4
   }
  },
  "nosig_day": "2026-12-09",
