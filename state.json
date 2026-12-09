@@ -1432,6 +1432,11 @@
    "ts": "2026-12-09 17:05:35",
    "kind": "text",
    "text": "🟡 GOLD GÖZLƏ\n\nİstiqamət: BUY\n\nSəbəb: keyfiyyətli zona yoxdur (6 səviyyə risk/mükafata görə)\n📊 Bu gün bloklayıcılar:\n• zona yoxdur: risk/mükafat 1:1.5-dən aşağı ×1277\n• zona yoxdur: yaxında səviyyə yoxdur ×169\n• yeni siqnal bağlı: qeyri-işlək seans ×14"
+  },
+  {
+   "ts": "2026-12-09 18:30:44",
+   "kind": "text",
+   "text": "🔴 GOLD KEÇ\n\nİstiqamət: BUY\n\nSəbəb: Federal Funds Rate xəbəri ətrafındadır, yeni siqnal verilmir"
   }
  ],
  "plan_cancel": {
@@ -1567,8 +1572,10 @@
    "veto(pullback): Scanner əks istiqaməti göstərir": 2,
    "veto: M hələ BUY təsdiq etmir": 1,
    "veto: Scanner əks istiqaməti göstərir": 7,
-   "veto: SL": 11
+   "veto: SL": 11,
+   "yeni siqnal bağlı: xəbər": 1
   }
  },
- "nosig_day": "2026-12-09"
+ "nosig_day": "2026-12-09",
+ "news_sent": "2026-12-09 19:00:00"
 }
