@@ -1387,33 +1387,17 @@
    "ts": "2026-12-09 02:05:35",
    "kind": "text",
    "text": "❌ #17 SELL: SL vuruldu (-8.0$)."
+  },
+  {
+   "ts": "2026-12-09 02:35:35",
+   "kind": "text",
+   "text": "🔴 GOLD KEÇ\n\nİstiqamət: SELL\nZona: 3772.36\n\nSəbəb: Qiymət zonadan çox uzaqlaşıb.\nAL ləğv olundu. Giriş etmisənsə SL qaydasına bax, yeni giriş yoxdur."
   }
  ],
  "plan_cancel": {
   "2026-12-02": 4
  },
  "zones": [
-  {
-   "side": "SELL",
-   "price": 3772.36,
-   "sl": 3779.56,
-   "tp1": 3766.76,
-   "tp2": 3761.56,
-   "sl_d": 7.2,
-   "inval": 3776.68,
-   "score": 3,
-   "fresh": false,
-   "strength": 4,
-   "touches": 13,
-   "key": "SELL:3772",
-   "ts": "2026-12-08 21:35:00",
-   "touched": true,
-   "al_sent": true,
-   "last_dec": "AL",
-   "latch": [],
-   "clear_cnt": 2,
-   "kec_ann": false
-  },
   {
    "side": "SELL",
    "price": 3749.14,
@@ -1452,7 +1436,7 @@
   "BUY:3794": "2026-12-07 09:20:00",
   "BUY:3754": "2026-12-07 11:00:00",
   "BUY:3762": "2026-12-08 10:50:00",
-  "SELL:3772": "2026-12-08 21:35:00",
+  "SELL:3772": "2026-12-09 02:30:00",
   "SELL:3750": "2026-12-09 01:55:00"
  },
  "last_zone_status": "2026-12-04 20:30:00",
@@ -1460,7 +1444,7 @@
   "cand_cnt": 0,
   "cand": null,
   "why": "AL aktivdir",
-  "last_msg_ts": "2026-12-09 01:55:00",
+  "last_msg_ts": "2026-12-09 02:30:00",
   "dir": "SELL",
   "veto_keys": {
    "SELL:3776": {
@@ -1474,11 +1458,7 @@
    }
   },
   "dirk": "SELL|strong",
-  "kind": "strong",
-  "lock": {
-   "side": "SELL",
-   "until": "2026-12-09 03:25:00"
-  }
+  "kind": "strong"
  },
  "news": {
   "try": "2026-12-09 02:15:31.135843",
@@ -1529,7 +1509,7 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 2,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 79,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 82,
    "zona yoxdur: yaxında səviyyə yoxdur": 7
   }
  },
