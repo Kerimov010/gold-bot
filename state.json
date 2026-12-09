@@ -1466,11 +1466,11 @@
  },
  "last_zone_status": "2026-12-04 20:30:00",
  "dc": {
-  "cand_cnt": 1,
-  "cand": "SELL|strong",
+  "cand_cnt": 0,
+  "cand": null,
   "why": "M15 SELL (H1 ↑, H4 ↑)",
   "last_msg_ts": "2026-12-09 17:00:00",
-  "dir": "RANGE",
+  "dir": "SELL",
   "veto_keys": {
    "SELL:3776": {
     "reasons": [
@@ -1510,8 +1510,8 @@
     "ts": "2026-12-09 18:20:00"
    }
   },
-  "dirk": "RANGE|range",
-  "kind": "range"
+  "dirk": "SELL|strong",
+  "kind": "strong"
  },
  "news": {
   "try": "2026-12-09 19:20:33.357135",
@@ -1573,7 +1573,7 @@
    "veto: M hələ BUY təsdiq etmir": 1,
    "veto: Scanner əks istiqaməti göstərir": 7,
    "veto: SL": 11,
-   "yeni siqnal bağlı: xəbər": 13
+   "yeni siqnal bağlı: xəbər": 14
   }
  },
  "nosig_day": "2026-12-09",
