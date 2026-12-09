@@ -1476,9 +1476,9 @@
  },
  "last_zone_status": "2026-12-04 20:30:00",
  "dc": {
-  "cand_cnt": 0,
-  "cand": null,
-  "why": "M15 SELL (H1 ↑, H4 ↑)",
+  "cand_cnt": 1,
+  "cand": "BUY|weak",
+  "why": "M15 zəif BUY (H1 ↑, H4 ↑)",
   "last_msg_ts": "2026-12-09 20:30:00",
   "dir": "SELL",
   "veto_keys": {
@@ -1518,6 +1518,19 @@
     "price": 3757.06,
     "side": "BUY",
     "ts": "2026-12-09 18:20:00"
+   },
+   "SELL:3816": {
+    "reasons": [
+     "M15 hələ SELL təsdiq etmir",
+     "H4 əks istiqamətdədir, əlavə güclü təsdiq yoxdur",
+     "volatillik yüksəkdir və impuls güclüdür",
+     "Scanner əks istiqaməti göstərir",
+     "SL (8.3$) M15 ATR-dən (24.8$) kiçikdir, bazar çox dəyişkəndir"
+    ],
+    "clear": 0,
+    "price": 3816.79,
+    "side": "SELL",
+    "ts": "2026-12-09 20:40:00"
    }
   },
   "dirk": "SELL|strong",
@@ -1572,7 +1585,7 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 2,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 1404,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 1405,
    "zona yoxdur: yaxında səviyyə yoxdur": 184,
    "veto(pullback): Qiymət giriş zonasından uzaqlaşıb": 2,
    "veto(pullback): SL çox genişdir": 1,
@@ -1581,9 +1594,12 @@
    "veto(pullback): SL": 3,
    "veto(pullback): Scanner əks istiqaməti göstərir": 2,
    "veto: M hələ BUY təsdiq etmir": 1,
-   "veto: Scanner əks istiqaməti göstərir": 7,
-   "veto: SL": 11,
-   "yeni siqnal bağlı: xəbər": 26
+   "veto: Scanner əks istiqaməti göstərir": 8,
+   "veto: SL": 12,
+   "yeni siqnal bağlı: xəbər": 26,
+   "veto: M hələ SELL təsdiq etmir": 1,
+   "veto: H əks istiqamətdədir, əlavə güclü təsdiq yoxd": 1,
+   "veto: volatillik yüksəkdir və impuls güclüdür": 1
   }
  },
  "nosig_day": "2026-12-09",
