@@ -1488,7 +1488,6 @@
    },
    "BUY:3762": {
     "reasons": [
-     "Scanner əks istiqaməti göstərir",
      "SL (8.0$) M15 ATR-dən (10.0$) kiçikdir, bazar çox dəyişkəndir"
     ],
     "clear": 0,
@@ -1498,7 +1497,6 @@
    },
    "BUY:3758": {
     "reasons": [
-     "Scanner əks istiqaməti göstərir",
      "SL (8.0$) M15 ATR-dən (10.0$) kiçikdir, bazar çox dəyişkəndir"
     ],
     "clear": 0,
@@ -1559,7 +1557,7 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 2,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 1385,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 1390,
    "zona yoxdur: yaxında səviyyə yoxdur": 182,
    "veto(pullback): Qiymət giriş zonasından uzaqlaşıb": 2,
    "veto(pullback): SL çox genişdir": 1,
@@ -1569,7 +1567,7 @@
    "veto(pullback): Scanner əks istiqaməti göstərir": 2,
    "veto: M hələ BUY təsdiq etmir": 1,
    "veto: Scanner əks istiqaməti göstərir": 7,
-   "veto: SL": 9
+   "veto: SL": 11
   }
  },
  "nosig_day": "2026-12-09"
