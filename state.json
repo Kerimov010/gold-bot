@@ -1509,12 +1509,13 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 2,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 87,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 90,
    "zona yoxdur: yaxında səviyyə yoxdur": 7,
-   "veto(pullback): Qiymət giriş zonasından uzaqlaşıb": 1,
+   "veto(pullback): Qiymət giriş zonasından uzaqlaşıb": 2,
    "veto(pullback): SL çox genişdir": 1,
-   "veto(pullback): TP-yə məsafə / risk-mükafat zəifdir": 1,
-   "veto(pullback): eyni zonadan yaxın vaxtda siqnal verilib": 1
+   "veto(pullback): TP-yə məsafə / risk-mükafat zəifdir": 2,
+   "veto(pullback): eyni zonadan yaxın vaxtda siqnal verilib": 2,
+   "veto(pullback): SL": 1
   }
  },
  "nosig_day": "2026-12-08"
