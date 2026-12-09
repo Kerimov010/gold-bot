@@ -1451,7 +1451,8 @@
   "BUY:3754": "2026-12-07 11:00:00",
   "BUY:3762": "2026-12-08 10:50:00",
   "SELL:3772": "2026-12-09 02:30:00",
-  "SELL:3750": "2026-12-09 03:00:00"
+  "SELL:3750": "2026-12-09 03:00:00",
+  "BUY:3798": "2026-12-09 15:10:00"
  },
  "last_zone_status": "2026-12-04 20:30:00",
  "dc": {
@@ -1533,7 +1534,7 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 2,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 1154,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 1155,
    "zona yoxdur: yaxında səviyyə yoxdur": 149,
    "veto(pullback): Qiymət giriş zonasından uzaqlaşıb": 2,
    "veto(pullback): SL çox genişdir": 1,
