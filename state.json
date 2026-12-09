@@ -1450,8 +1450,8 @@
   "kind": "strong"
  },
  "news": {
-  "try": "2026-12-09 04:50:39.268101",
-  "ts": "2026-12-09 04:50:39.268101",
+  "try": "2026-12-09 05:25:41.195923",
+  "ts": "2026-12-09 05:25:41.195923",
   "events": [
    [
     "2026-12-09 19:00:00",
@@ -1498,8 +1498,8 @@
   "2026-12-09": {
    "yeni siqnal bağlı: qeyri-işlək seans": 14,
    "AL": 2,
-   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 312,
-   "zona yoxdur: yaxında səviyyə yoxdur": 37,
+   "zona yoxdur: risk/mükafat 1:1.5-dən aşağı": 318,
+   "zona yoxdur: yaxında səviyyə yoxdur": 38,
    "veto(pullback): Qiymət giriş zonasından uzaqlaşıb": 2,
    "veto(pullback): SL çox genişdir": 1,
    "veto(pullback): TP-yə məsafə / risk-mükafat zəifdir": 2,
