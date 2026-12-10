@@ -1675,8 +1675,8 @@
  ],
  "zdir": {
   "cur": "BUY",
-  "cand": null,
-  "n": 0,
+  "cand": "SELL",
+  "n": 1,
   "why": "H1 (M15 neytral)"
  }
 }
