@@ -896,25 +896,79 @@ def _run(state):
     full, now, source = get_m5()
     df = full.iloc[-1500:]
     timestamp = df.index[-1]
+
     age_minutes = (
         now - (timestamp + pd.Timedelta(minutes=5))
     ).total_seconds() / 60
+
     print(f"Versiya {BOT_VERSION} | son şam {timestamp} | {source}")
 
     if weekend(timestamp):
         print("Bazar bağlıdır.")
         return
+
     if age_minutes > MAX_DATA_AGE_MIN:
-        print(f"Məlumat köhnədir ({age_minutes:.0f} dəq), "
-              "yeni zona elan edilmir.")
+        print(
+            f"Məlumat köhnədir ({age_minutes:.0f} dəq), "
+            "yeni zona elan edilmir."
+        )
         return
 
     analysis = analyze(full)
     update_zones(state, df, analysis, timestamp)
 
     if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
-        active = sorted(state.get("zones2", []),
-                        key=lambda zone: -zone["price"])
+
+        # Bütün zonaları yoxla, zədələnmişləri sil
+        active = []
+        raw_zones = state.get("zones2", [])
+
+        if not isinstance(raw_zones, list):
+            raw_zones = []
+
+        for zone in raw_zones:
+            if not isinstance(zone, dict):
+                continue
+
+            try:
+                side = zone.get("side")
+
+                lo = float(zone["lo"])
+                hi = float(zone["hi"])
+                price = float(zone["price"])
+                sl = float(zone["sl"])
+                tp1 = float(zone["tp1"])
+                tp2 = float(zone["tp2"])
+
+                values = (lo, hi, price, sl, tp1, tp2)
+
+                if not all(pd.notna(v) for v in values):
+                    continue
+
+                if side not in ("BUY", "SELL"):
+                    continue
+
+                if lo >= hi:
+                    continue
+
+                zone.update({
+                    "lo": lo,
+                    "hi": hi,
+                    "price": price,
+                    "sl": sl,
+                    "tp1": tp1,
+                    "tp2": tp2,
+                })
+
+                active.append(zone)
+
+            except (KeyError, TypeError, ValueError, OverflowError):
+                continue
+
+        active.sort(key=lambda zone: -zone["price"])
+
+        state["zones2"] = active
+
         lines = "\n".join(
             f"{'🟢' if zone['side'] == 'BUY' else '🔴'} "
             f"{zone['side']} {zone['lo']:.2f}–{zone['hi']:.2f} | "
@@ -922,12 +976,18 @@ def _run(state):
             f"TP2 {zone['tp2']:.2f}"
             for zone in active
         ) or "hazırda aktiv zona yoxdur"
-        direction = state.get("zdir", {}).get("cur") or "aydın deyil"
+
+        direction = (
+            state.get("zdir", {}).get("cur") or "aydın deyil"
+        )
+
         send(
             "TEST — BOT İŞLƏYİR (siqnal deyil)\n"
             f"Qiymət {analysis['price']:.2f} | "
-            f"M15 istiqamət: {direction}\nAktiv zonalar:\n{lines}"
+            f"M15 istiqamət: {direction}\n"
+            f"Aktiv zonalar:\n{lines}"
         )
+
 
 
 def main():
