@@ -1712,9 +1712,9 @@
   }
  ],
  "zdir": {
-  "cur": null,
-  "cand": "BUY",
-  "n": 1,
-  "why": ""
+  "cur": "BUY",
+  "cand": null,
+  "n": 0,
+  "why": "M15"
  }
 }
