@@ -1631,8 +1631,8 @@
  ],
  "zdir": {
   "cur": null,
-  "cand": null,
-  "n": 0,
+  "cand": "SELL",
+  "n": 1,
   "why": ""
  }
 }
