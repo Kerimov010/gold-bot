@@ -1608,34 +1608,6 @@
  "news_sent": "2026-12-09 19:30:00",
  "zones2": [
   {
-   "side": "SELL",
-   "price": 3798.87,
-   "sl": 3803.97,
-   "tp1": 3796.07,
-   "tp2": 3794.17,
-   "sl_d": 5.1,
-   "inval": 3801.93,
-   "strength": 9,
-   "fresh": false,
-   "touches": 7,
-   "short": true,
-   "ts": "2026-12-10 01:10:00"
-  },
-  {
-   "side": "SELL",
-   "price": 3790.37,
-   "sl": 3795.47,
-   "tp1": 3787.17,
-   "tp2": 3785.07,
-   "sl_d": 5.1,
-   "inval": 3793.43,
-   "strength": 6,
-   "fresh": false,
-   "touches": 9,
-   "short": true,
-   "ts": "2026-12-10 01:20:00"
-  },
-  {
    "side": "BUY",
    "price": 3761.66,
    "sl": 3755.46,
