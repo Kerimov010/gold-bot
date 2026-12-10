@@ -525,68 +525,65 @@ def send_photo(buf, caption):
         return False
 
 
-def plan_levels(ana, side, z, entry):
-    """SL: zonanın struktur səviyyəsindən kənar + ATR payı (zonaya yaxın giriş = qısa SL).
-    TP1 = 1R, TP2 = 2R; qarşıda güclü səviyyə varsa TP2 onun qarşısına çəkilir. RR yoxlanışı TP2/SL >= 1.5."""
-    d = 1 if side == "BUY" else -1
+# ---------------- ZONALAR (M15 istiqamət + M15 səviyyələri) ----------------
+def zone_direction(ana):
+    """M15 trendi əsasdır. M15 neytraldırsa H1 zəif istiqamət verir. Heç biri yoxdursa zona yoxdur."""
+    tr = ana["trends"]
+    if tr["M15"] in ("BUY", "SELL"):
+        return tr["M15"], "M15"
+    if tr["H1"] in ("BUY", "SELL"):
+        return tr["H1"], "H1 (M15 neytral)"
+    return None, ""
+
+
+def zone_targets(ana, side, zlo, zhi):
+    """SL zonanın xaricində; TP1/TP2 qarşıdakı real səviyyələrdə (TP2 həmişə >= 2R)."""
     a15 = ana.get("atr15") or 6.0
-    beyond = max(0.0, (entry - z) * d)
-    sl = round(min(max(beyond + max(2.5, 0.45 * a15), ZSL_MIN), SL_MAX * 1.5), 1)
-    opp = "SELL" if side == "BUY" else "BUY"
-    cap_s = ZONE_CAP_STRENGTH - 1 if ana["trends"].get("H4") == opp else ZONE_CAP_STRENGTH
-    tp1, tp2 = round(sl, 1), round(2.0 * sl, 1)
-    lv = [l for l in ana["levels"] if l["strength"] >= cap_s
-          and ((l["price"] > entry + 1.0) if side == "BUY" else (l["price"] < entry - 1.0))]
-    L = min(lv, key=lambda l: abs(l["price"] - entry)) if lv else None
-    block = None
-    if L is not None:
-        cap = abs(L["price"] - entry) - LEVEL_BUFFER
-        if cap < tp2:
-            tp2 = round(max(cap, 0.0), 1)
-            tp1 = round(min(tp1, 0.6 * tp2), 1)
-            block = round(L["price"], 1)
-    return {"sl": sl, "tp1": tp1, "tp2": tp2, "entry": float(entry), "block": block}
+    buy = side == "BUY"
+    mid = (zlo + zhi) / 2
+    buf = max(2.0, 0.35 * a15)
+    sl = (zlo - buf) if buy else (zhi + buf)
+    R = max(abs(mid - sl), ZSL_MIN)
+    sl = mid - R if buy else mid + R
+    cands = sorted(abs(l["price"] - mid) - LEVEL_BUFFER for l in ana["levels"]
+                   if l["strength"] >= 3 and ((l["price"] > zhi + 1.0) if buy else (l["price"] < zlo - 1.0)))
+    d1 = next((c for c in cands if 1.0 * R <= c <= 2.5 * R), 1.0 * R)
+    d2 = next((c for c in cands if max(2.0 * R, d1 + 0.8 * R) <= c <= 4.5 * R), max(2.0 * R, d1 + R))
+    s = 1 if buy else -1
+    return round(sl, 2), round(mid + s * d1, 2), round(mid + s * d2, 2), R
 
 
-# ---------------- ZONALAR ----------------
-def build_zones(ana):
+def build_zones(ana, direction):
     price = ana["price"]
+    a15 = ana.get("atr15") or 6.0
+    half = max(0.8, 0.25 * a15)
     out = []
     for lvl in ana["levels"]:
         if lvl["strength"] < ZONE_MIN_STRENGTH:
             continue
         z = float(lvl["price"])
-        if z < price - 1.0:
-            side = "BUY"
-        elif z > price + 1.0:
-            side = "SELL"
-        else:
+        if direction == "BUY" and not z < price - 1.0:
+            continue
+        if direction == "SELL" and not z > price + 1.0:
             continue
         if abs(z - price) > ZONE_NEAR:
             continue
-        p = plan_levels(ana, side, z, z)
-        d = 1 if side == "BUY" else -1
-        out.append({
-            "side": side, "price": round(z, 2),
-            "sl": round(z - d * p["sl"], 2), "tp1": round(z + d * p["tp1"], 2), "tp2": round(z + d * p["tp2"], 2),
-            "sl_d": float(p["sl"]), "inval": round(z - d * max(2.0, 0.6 * p["sl"]), 2),
-            "strength": int(lvl["strength"]), "fresh": bool(lvl.get("fresh")), "touches": int(lvl.get("touches", 0)),
-            "short": bool(p["tp2"] / p["sl"] < 1.5),
-        })
-    picked = []
-    for side in ("BUY", "SELL"):
-        zs = sorted((z for z in out if z["side"] == side), key=lambda z: abs(z["price"] - price))
-        picked += zs[:ZONE_MAX_PER_SIDE]
-    return picked
+        zlo, zhi = z - half, z + half
+        sl, tp1, tp2, R = zone_targets(ana, direction, zlo, zhi)
+        out.append({"side": direction, "lo": round(zlo, 2), "hi": round(zhi, 2), "price": round(z, 2),
+                    "sl": sl, "tp1": tp1, "tp2": tp2, "R": round(R, 2), "strength": int(lvl["strength"]),
+                    "fresh": bool(lvl.get("fresh"))})
+    out.sort(key=lambda z: abs(z["price"] - price))
+    return out[:ZONE_MAX_PER_SIDE]
 
 
-def fmt_zone(zn, price):
-    icon = "🟢" if zn["side"] == "BUY" else "🔴"
-    txt = f"{icon} {zn['side']} ZONE {zn['price']:.2f}\n"
+def fmt_zone(zn, ana, price, why):
+    tr = ana["trends"]
+    buy = zn["side"] == "BUY"
+    txt = f"{'🟢' if buy else '🔴'} {zn['side']} ZONE {zn['lo']:.2f} – {zn['hi']:.2f}\n"
     txt += f"SL {zn['sl']:.2f} | TP1 {zn['tp1']:.2f} | TP2 {zn['tp2']:.2f}\n"
-    txt += f"Güc ×{zn['strength']}" + (" (təzə)" if zn.get("fresh") else "") + f" | qiymət {price:.2f}"
-    if zn.get("short"):
-        txt += "\n⚠️ Qarşıda güclü səviyyə var, TP2 qısadır."
+    txt += f"Trend: {why} {ARROW[zn['side']]} (H1 {ARROW[tr['H1']]}, H4 {ARROW[tr['H4']]}) | Güc ×{zn['strength']}" + (" (təzə)" if zn.get("fresh") else "") + "\n"
+    txt += f"Qiymət {price:.2f}. Qiymət zonaya {'enəndə' if buy else 'qalxanda'} M5 şamının təsdiqini gözlə."
     return txt
 
 
@@ -596,17 +593,34 @@ def update_zones(state, df, ana, t):
     price = ana["price"]
     now = pd.Timestamp(t)
     state["zseen"] = seen = [s for s in seen if (now - pd.Timestamp(s["t"])) < pd.Timedelta(minutes=ZONE_REPEAT_MIN)]
+
+    # istiqamət (M15), 2 ardıcıl yoxlama ilə dəyişir
+    raw, why = zone_direction(ana)
+    zd = state.setdefault("zdir", {"cur": None, "cand": None, "n": 0, "why": ""})
+    if raw == zd["cur"]:
+        zd["cand"], zd["n"], zd["why"] = None, 0, why
+    else:
+        zd["n"] = zd["n"] + 1 if zd["cand"] == raw else 1
+        zd["cand"] = raw
+        if zd["n"] >= 2:
+            zd["cur"], zd["cand"], zd["n"], zd["why"] = raw, None, 0, why
+    direction, dwhy = zd["cur"], zd["why"]
+
+    b15 = closed_bars(df, 15)
     keep = []
     for zn in zones:
         zt = pd.Timestamp(zn["ts"])
-        after = df[df.index > zt]
         buy = zn["side"] == "BUY"
-        hit = (after["close"] < zn["inval"]) if buy else (after["close"] > zn["inval"])
+        after = b15[b15.index + pd.Timedelta(minutes=15) > zt]
+        hit = (after["close"] < zn["sl"]) if buy else (after["close"] > zn["sl"])
+        reason = None
         if len(after) and hit.any():
+            reason = f"M15 şam SL səviyyəsindən ({zn['sl']:.2f}) {'aşağı' if buy else 'yuxarı'} bağlandı"
+        elif direction != zn["side"]:
+            reason = "M15 trend dəyişdi" if direction else "M15 istiqaməti aydın deyil"
+        if reason:
             if ZONE_CANCEL_MSG:
-                bt = after.index[hit][0]
-                send(f"⚪ {zn['side']} ZONE {zn['price']:.2f} ləğv: M5 şam {bt.strftime('%H:%M')} UTC-də "
-                     f"{zn['inval']:.2f}-dən {'aşağı' if buy else 'yuxarı'} bağlandı.")
+                send(f"⚪ {zn['side']} ZONE {zn['lo']:.2f} – {zn['hi']:.2f} ləğv: {reason}.")
             seen.append({"t": str(now), "p": zn["price"], "s": zn["side"]})
             continue
         if (now - zt) > pd.Timedelta(hours=ZONE_EXPIRE_HOURS) or abs(price - zn["price"]) > ZONE_RUNAWAY:
@@ -614,26 +628,27 @@ def update_zones(state, df, ana, t):
             continue
         keep.append(zn)
 
-    for c in build_zones(ana):
-        if any(z["side"] == c["side"] and abs(z["price"] - c["price"]) <= ZONE_SAME_DIST for z in keep):
-            continue
-        if any(s["s"] == c["side"] and abs(s["p"] - c["price"]) <= ZONE_SAME_DIST for s in seen):
-            continue
-        if sum(1 for z in keep if z["side"] == c["side"]) >= ZONE_MAX_PER_SIDE:
-            continue
-        c["ts"] = str(now)
-        text = fmt_zone(c, price)
-        risk = {"sl": c["sl_d"], "tp1": abs(c["tp1"] - c["price"]), "tp2": abs(c["tp2"] - c["price"])}
-        ok = False
-        try:
-            ok = send_photo(make_chart_pro(df, ana, side=c["side"], entry=c["price"], zone=c["price"],
-                                           title=f"{c['side']} ZONE", risk=risk, entry_label="Zona"), text)
-        except Exception as e:
-            print("Şəkil hazırlanmadı:", e)
-        if not ok:
-            ok = send(text)
-        if ok:
-            keep.append(c)
+    if direction:
+        for c in build_zones(ana, direction):
+            if any(abs(z["price"] - c["price"]) <= ZONE_SAME_DIST for z in keep):
+                continue
+            if any(s["s"] == c["side"] and abs(s["p"] - c["price"]) <= ZONE_SAME_DIST for s in seen):
+                continue
+            if sum(1 for z in keep if z["side"] == c["side"]) >= ZONE_MAX_PER_SIDE:
+                continue
+            c["ts"] = str(now)
+            text = fmt_zone(c, ana, price, dwhy)
+            risk = {"sl": c["R"], "tp1": abs(c["tp1"] - c["price"]), "tp2": abs(c["tp2"] - c["price"])}
+            ok = False
+            try:
+                ok = send_photo(make_chart_pro(df, ana, side=c["side"], entry=c["price"], zone=c["price"],
+                                               title=f"{c['side']} ZONE", risk=risk, entry_label="Zona"), text)
+            except Exception as e:
+                print("Şəkil hazırlanmadı:", e)
+            if not ok:
+                ok = send(text)
+            if ok:
+                keep.append(c)
     state["zones2"] = keep
 
 
@@ -653,9 +668,10 @@ def _run(state):
     update_zones(state, df, ana, t)
     if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
         zs = sorted(state.get("zones2", []), key=lambda z: -z["price"])
-        lines = "\n".join(f"{'🟢' if z['side'] == 'BUY' else '🔴'} {z['side']} {z['price']:.2f} | SL {z['sl']:.2f} | "
+        lines = "\n".join(f"{'🟢' if z['side'] == 'BUY' else '🔴'} {z['side']} {z['lo']:.2f}–{z['hi']:.2f} | SL {z['sl']:.2f} | "
                           f"TP1 {z['tp1']:.2f} | TP2 {z['tp2']:.2f}" for z in zs) or "hazırda aktiv zona yoxdur"
-        send(f"TEST — BOT İŞLƏYİR (siqnal deyil)\nQiymət {ana['price']:.2f}\nAktiv zonalar:\n{lines}")
+        zd = state.get("zdir", {})
+        send(f"TEST — BOT İŞLƏYİR (siqnal deyil)\nQiymət {ana['price']:.2f} | M15 istiqamət: {zd.get('cur') or 'aydın deyil'}\nAktiv zonalar:\n{lines}")
 
 
 def main():
