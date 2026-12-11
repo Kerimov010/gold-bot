@@ -1642,9 +1642,9 @@
   }
  ],
  "zdir": {
-  "cur": "SELL",
-  "cand": "BUY",
-  "n": 2,
+  "cur": "BUY",
+  "cand": null,
+  "n": 0,
   "why": "M15"
  },
  "plan": {
