@@ -56,7 +56,7 @@ MIN_DIR_GAP_MIN = 30
 BREAK_MIN_STRENGTH = int(os.environ.get("BREAK_MIN_STRENGTH", "4"))   # qırılma siqnalı üçün səviyyənin minimum gücü
 BREAK_MIN_BODY = 0.5        # qırılma şamının gövdəsi diapazonun >=50%-i (fitil deyil)
 BREAK_MAX_EXT = 0.6         # qiymət səviyyədən 0.6R-dən çox uzaqlaşıbsa qırılma gecdir
-BREAK_COOLDOWN_MIN = 90
+BREAK_COOLDOWN_MIN = 120
 
 TF_NAMES = [(5, "M5", 1), (15, "M15", 2), (60, "H1", 3), (240, "H4", 4), (1440, "D1", 3)]
 TF_SPANS = {5: (20, 50), 15: (20, 50), 60: (20, 50), 240: (20, 50), 1440: (5, 10)}
@@ -490,7 +490,7 @@ def check_breakouts(state, df, ana, now):
     rng = max(float(c.high - c.low), 0.01)
     body = abs(float(c.close - c.open)) / rng
     a15 = ana.get("atr15") or 6.0
-    tol = 0.1 * a15
+    tol = 0.2 * a15
     hits = []
     for l in ana["levels"]:
         if l["strength"] < BREAK_MIN_STRENGTH:
@@ -509,7 +509,18 @@ def check_breakouts(state, df, ana, now):
         return
     seen = [s for s in state.get("brk_seen", []) if (now - pd.Timestamp(s["t"])) < pd.Timedelta(minutes=BREAK_COOLDOWN_MIN)]
     state["brk_seen"] = seen
-    if any(s["s"] == side and abs(s["p"] - L) <= 3.0 for s in seen):
+    near = [s for s in seen if abs(s["p"] - L) <= 3.0]
+    if any(s.get("failed") for s in near):                 # bu səviyyədə saxta qırılma olub: sakitlik
+        return
+    if any(s["s"] == side for s in near):
+        return
+    if near:                                               # əks istiqamətdə qırılma olmuşdu -> indi saxta oldu
+        prev = near[-1]["s"]
+        sent_ok = send(f"⚠️ {prev} QIRILMA SAXTA OLDU: M15 şamı {L:.2f}-dən {'yuxarı' if side == 'BUY' else 'aşağı'} geri qayıtdı\n"
+                       f"{prev} planını ləğv et (girmisənsə SL-ə bax). Yeni giriş yoxdur, qiymət diapazon içindədir.\n"
+                       f"Bu səviyyə üçün növbəti qırılma xəbəri {BREAK_COOLDOWN_MIN // 60} saat susacaq.")
+        if sent_ok:
+            seen.append({"t": str(now), "s": side, "p": L, "failed": True})
         return
     pl = break_plan(ana, side, L, price)
     tr = ana["trends"]
