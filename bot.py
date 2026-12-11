@@ -522,43 +522,31 @@ def check_breakouts(state, df, ana, now):
         seen.append({"t": str(now), "s": side, "p": L})
 
 
-def fmt_plan(price, plans, direction, why, ana):
+def fmt_plan(price, plans, direction, why, ana, other=None):
+    """Sadə mesaj: yalnız M15 trendinə uyğun BİR plan."""
     tr = ana["trends"]
-    if direction:
-        head = f"📍 GOLD {price:.2f} | {why} {'eniş ↓' if direction == 'SELL' else 'yüksəliş ↑'} (H1 {ARROW[tr['H1']]}, H4 {ARROW[tr['H4']]})"
-    else:
-        head = f"📍 GOLD {price:.2f} | trend aydın deyil (M15 {ARROW[tr['M15']]}, H1 {ARROW[tr['H1']]})"
-    lines = [head]
-    for side in ("SELL", "BUY"):
-        p = plans.get(side)
-        if not p:
-            continue
-        mark = "əsas, trend" if side == direction else ("trendə qarşı, riskli" if direction else "")
-        lines.append(f"\n{'🔴' if side == 'SELL' else '🟢'} {side} {p['price']:.2f}" + (f" ({mark})" if mark else "") + f" | güc ×{p['strength']}")
-        lines.append(f"SL {p['sl']:.2f} | TP1 {p['tp1']:.2f} | TP2 {p['tp2']:.2f}")
-    up, dn = plans.get("SELL"), plans.get("BUY")
-    if up or dn:
-        lines.append("\n⚡ Qırılma planı (M15 şamı bağlananda):")
-        if up:
-            bp = break_plan(ana, "BUY", up["price"], up["price"])
-            lines.append(f"BUY: {up['price']:.2f}-dən yuxarı bağlansa → SL {bp['sl']:.2f} | TP1 {bp['tp1']:.2f} | TP2 {bp['tp2']:.2f}")
-        if dn:
-            bp = break_plan(ana, "SELL", dn["price"], dn["price"])
-            lines.append(f"SELL: {dn['price']:.2f}-dən aşağı bağlansa → SL {bp['sl']:.2f} | TP1 {bp['tp1']:.2f} | TP2 {bp['tp2']:.2f}")
-    lines.append("\nQiymət səviyyəyə çatanda M5 şamının təsdiqini gözlə.")
-    return "\n".join(lines)
+    p = plans[direction]
+    sell = direction == "SELL"
+    dist = abs(p["price"] - price)
+    txt = f"{'🔴' if sell else '🟢'} {direction} {p['price']:.2f}\n"
+    txt += f"SL {p['sl']:.2f} | TP1 {p['tp1']:.2f} | TP2 {p['tp2']:.2f}\n\n"
+    txt += f"Qiymət {price:.2f} (səviyyəyə {dist:.1f}$). M15 {'eniş ↓' if sell else 'yüksəliş ↑'}.\n"
+    txt += (f"Qiymət {p['price']:.2f}-ə {'qalxanda' if sell else 'enəndə'}, M5 şamı {'aşağı' if sell else 'yuxarı'} bağlananda "
+            f"{'sat' if sell else 'al'}.")
+    if tr["H4"] not in ("NEUTRAL", direction):
+        txt += "\n⚠️ H4 əks istiqamətdədir, lotu kiçik seç."
+    if other and abs(other["price"] - p["price"]) < 8.0:
+        txt += f"\n⚠️ Dar diapazon ({min(p['price'], other['price']):.1f}–{max(p['price'], other['price']):.1f}): ortada girmə."
+    return txt
 
 
 def changed(old, new, direction, old_dir):
     if old_dir != direction:
         return True
-    for side in ("BUY", "SELL"):
-        a, b = (old or {}).get(side), new.get(side)
-        if bool(a) != bool(b):
-            return True
-        if a and b and abs(a["price"] - b["price"]) >= 6.0:
-            return True
-    return False
+    a, b = (old or {}).get(direction), new.get(direction)
+    if bool(a) != bool(b):
+        return True
+    return bool(a and b and abs(a["price"] - b["price"]) >= 6.0)
 
 
 def update_plan(state, ana, t, force=False):
@@ -574,15 +562,17 @@ def update_plan(state, ana, t, force=False):
         if zd["n"] >= 3:
             zd["cur"], zd["cand"], zd["n"], zd["why"] = raw, None, 0, why
     direction, dwhy = zd["cur"], zd["why"]
-    plans = pick_levels(ana)
-    last = state.get("plan") or {}
-    if not plans:
+    allp = pick_levels(ana)
+    if not direction or direction not in allp:
         return
+    plans = {direction: allp[direction]}
+    other = allp.get("BUY" if direction == "SELL" else "SELL")
+    last = state.get("plan") or {}
     gap = (now - pd.Timestamp(last["ts"])) if last.get("ts") else pd.Timedelta(days=1)
     wait_ok = gap >= pd.Timedelta(minutes=MIN_SEND_GAP_MIN)
     dir_ok = last.get("dir") != direction and gap >= pd.Timedelta(minutes=MIN_DIR_GAP_MIN)
     if force or (changed(last.get("plans"), plans, direction, last.get("dir")) and (wait_ok or dir_ok)):
-        if send(fmt_plan(price, plans, direction, dwhy, ana)):
+        if send(fmt_plan(price, plans, direction, dwhy, ana, other)):
             state["plan"] = {"plans": plans, "dir": direction, "ts": str(now)}
 
 
