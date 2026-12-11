@@ -439,7 +439,7 @@ def level_plan(ana, side, L):
     s = 1 if buy else -1
     cands = sorted(abs(l["price"] - L) - LEVEL_BUFFER for l in ana["levels"]
                    if l["strength"] >= 3 and ((l["price"] > L + 1.0) if buy else (l["price"] < L - 1.0)))
-    d1 = next((c for c in cands if 1.0 * R <= c <= 2.5 * R), 1.0 * R)
+    d1 = next((c for c in cands if 1.0 * R <= c <= 1.25 * R), 1.0 * R)
     d2 = next((c for c in cands if max(2.0 * R, d1 + 0.8 * R) <= c <= 4.5 * R), max(2.0 * R, d1 + R))
     return {"side": side, "price": round(L, 2), "sl": round(L - s * R, 2),
             "tp1": round(L + s * d1, 2), "tp2": round(L + s * d2, 2)}
@@ -462,14 +462,13 @@ def pick_levels(ana):
 def break_plan(ana, side, level, entry):
     """Qırılma planı: SL səviyyənin əks tərəfində R məsafədə, TP-lər növbəti real səviyyələrdə (TP2 >= 2R)."""
     a15 = ana.get("atr15") or 6.0
-    R0 = min(max(0.8 * a15, ZSL_MIN), 20.0)
     buy = side == "BUY"
     s = 1 if buy else -1
-    sl = level - s * R0
+    sl = level - s * min(max(0.5 * a15, ZSL_MIN), 15.0)      # səviyyənin əks tərəfində, ATR-in yarısı qədər
     risk = max(abs(entry - sl), ZSL_MIN)
     cands = sorted(abs(l["price"] - entry) - LEVEL_BUFFER for l in ana["levels"]
                    if l["strength"] >= 3 and ((l["price"] > entry + 1.0) if buy else (l["price"] < entry - 1.0)))
-    d1 = next((c for c in cands if 1.0 * risk <= c <= 2.5 * risk), 1.0 * risk)
+    d1 = next((c for c in cands if 1.0 * risk <= c <= 1.25 * risk), 1.0 * risk)
     d2 = next((c for c in cands if max(2.0 * risk, d1 + 0.8 * risk) <= c <= 4.5 * risk), max(2.0 * risk, d1 + risk))
     return {"sl": round(sl, 2), "tp1": round(entry + s * d1, 2), "tp2": round(entry + s * d2, 2), "risk": round(risk, 1)}
 
@@ -531,6 +530,7 @@ def check_breakouts(state, df, ana, now):
            f"Güc ×{strength} | şam gövdəsi {body * 100:.0f}% | {rel} (M15 {ARROW[tr['M15']]}, H1 {ARROW[tr['H1']]}, H4 {ARROW[tr['H4']]})")
     if send(txt):
         seen.append({"t": str(now), "s": side, "p": L})
+        state["brk_alert_t"] = str(now)
 
 
 def fmt_plan(price, plans, direction, why, ana, other=None):
@@ -563,22 +563,17 @@ def changed(old, new, direction, old_dir):
 def update_plan(state, ana, t, force=False):
     now = pd.Timestamp(t)
     price = ana["price"]
-    raw, why = zone_direction(ana)
-    zd = state.setdefault("zdir", {"cur": None, "cand": None, "n": 0, "why": ""})
-    if raw == zd["cur"]:
-        zd["cand"], zd["n"], zd["why"] = None, 0, why
-    else:
-        zd["n"] = zd["n"] + 1 if zd["cand"] == raw else 1
-        zd["cand"] = raw
-        if zd["n"] >= 3:
-            zd["cur"], zd["cand"], zd["n"], zd["why"] = raw, None, 0, why
-    direction, dwhy = zd["cur"], zd["why"]
+    direction, dwhy = zone_direction(ana)           # həmişə cari M15 trendi (gecikmə yoxdur)
+    state["zdir"] = {"cur": direction, "why": dwhy}
     allp = pick_levels(ana)
     if not direction or direction not in allp:
         return
     plans = {direction: allp[direction]}
     other = allp.get("BUY" if direction == "SELL" else "SELL")
     last = state.get("plan") or {}
+    bt = state.get("brk_alert_t")
+    if bt and not force and (now - pd.Timestamp(bt)) < pd.Timedelta(minutes=15):
+        return
     gap = (now - pd.Timestamp(last["ts"])) if last.get("ts") else pd.Timedelta(days=1)
     wait_ok = gap >= pd.Timedelta(minutes=MIN_SEND_GAP_MIN)
     dir_ok = last.get("dir") != direction and gap >= pd.Timedelta(minutes=MIN_DIR_GAP_MIN)
