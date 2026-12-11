@@ -1644,7 +1644,7 @@
  "zdir": {
   "cur": "SELL",
   "cand": "BUY",
-  "n": 1,
+  "n": 2,
   "why": "M15"
  },
  "plan": {
