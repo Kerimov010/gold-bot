@@ -53,6 +53,10 @@ ZONE_CANCEL_MSG = os.environ.get("ZONE_CANCEL_MSG", "1") != "0"
 MAX_DATA_AGE_MIN = 20
 MIN_SEND_GAP_MIN = 60
 MIN_DIR_GAP_MIN = 30
+BREAK_MIN_STRENGTH = int(os.environ.get("BREAK_MIN_STRENGTH", "4"))   # qırılma siqnalı üçün səviyyənin minimum gücü
+BREAK_MIN_BODY = 0.5        # qırılma şamının gövdəsi diapazonun >=50%-i (fitil deyil)
+BREAK_MAX_EXT = 0.6         # qiymət səviyyədən 0.6R-dən çox uzaqlaşıbsa qırılma gecdir
+BREAK_COOLDOWN_MIN = 90
 
 TF_NAMES = [(5, "M5", 1), (15, "M15", 2), (60, "H1", 3), (240, "H4", 4), (1440, "D1", 3)]
 TF_SPANS = {5: (20, 50), 15: (20, 50), 60: (20, 50), 240: (20, 50), 1440: (5, 10)}
@@ -455,6 +459,69 @@ def pick_levels(ana):
     return out
 
 
+def break_plan(ana, side, level, entry):
+    """Qırılma planı: SL səviyyənin əks tərəfində R məsafədə, TP-lər növbəti real səviyyələrdə (TP2 >= 2R)."""
+    a15 = ana.get("atr15") or 6.0
+    R0 = min(max(0.8 * a15, ZSL_MIN), 20.0)
+    buy = side == "BUY"
+    s = 1 if buy else -1
+    sl = level - s * R0
+    risk = max(abs(entry - sl), ZSL_MIN)
+    cands = sorted(abs(l["price"] - entry) - LEVEL_BUFFER for l in ana["levels"]
+                   if l["strength"] >= 3 and ((l["price"] > entry + 1.0) if buy else (l["price"] < entry - 1.0)))
+    d1 = next((c for c in cands if 1.0 * risk <= c <= 2.5 * risk), 1.0 * risk)
+    d2 = next((c for c in cands if max(2.0 * risk, d1 + 0.8 * risk) <= c <= 4.5 * risk), max(2.0 * risk, d1 + risk))
+    return {"sl": round(sl, 2), "tp1": round(entry + s * d1, 2), "tp2": round(entry + s * d2, 2), "risk": round(risk, 1)}
+
+
+def check_breakouts(state, df, ana, now):
+    """Hər yeni bağlanmış M15 şamında: güclü səviyyə şam gövdəsi ilə qırılıbsa, ayrıca xəbər verir."""
+    b15 = closed_bars(df, 15)
+    if len(b15) < 3:
+        return
+    last = str(b15.index[-1])
+    first = state.get("brk_last") is None
+    if state.get("brk_last") == last:
+        return
+    state["brk_last"] = last
+    if first:
+        return
+    c, p = b15.iloc[-1], b15.iloc[-2]
+    rng = max(float(c.high - c.low), 0.01)
+    body = abs(float(c.close - c.open)) / rng
+    a15 = ana.get("atr15") or 6.0
+    tol = 0.1 * a15
+    hits = []
+    for l in ana["levels"]:
+        if l["strength"] < BREAK_MIN_STRENGTH:
+            continue
+        L = float(l["price"])
+        if p.close <= L and c.close > L + tol and c.close > c.open:
+            hits.append(("BUY", L, l["strength"]))
+        elif p.close >= L and c.close < L - tol and c.close < c.open:
+            hits.append(("SELL", L, l["strength"]))
+    if not hits or body < BREAK_MIN_BODY:
+        return
+    side, L, strength = max(hits, key=lambda h: (h[2], -abs(h[1] - float(c.close))))
+    price = ana["price"]
+    R0 = min(max(0.8 * a15, ZSL_MIN), 20.0)
+    if abs(price - L) > BREAK_MAX_EXT * R0:
+        return
+    seen = [s for s in state.get("brk_seen", []) if (now - pd.Timestamp(s["t"])) < pd.Timedelta(minutes=BREAK_COOLDOWN_MIN)]
+    state["brk_seen"] = seen
+    if any(s["s"] == side and abs(s["p"] - L) <= 3.0 for s in seen):
+        return
+    pl = break_plan(ana, side, L, price)
+    tr = ana["trends"]
+    buy = side == "BUY"
+    rel = "trendlə" if tr["M15"] == side else ("trendə qarşı, riskli" if tr["M15"] in ("BUY", "SELL") else "trend aydın deyil")
+    txt = (f"⚡ {'🟢' if buy else '🔴'} {side} QIRILMA: M15 şamı {L:.2f}-dən {'yuxarı' if buy else 'aşağı'} bağlandı\n"
+           f"Giriş ≈ {price:.2f}\nSL {pl['sl']:.2f} | TP1 {pl['tp1']:.2f} | TP2 {pl['tp2']:.2f}\n"
+           f"Güc ×{strength} | şam gövdəsi {body * 100:.0f}% | {rel} (M15 {ARROW[tr['M15']]}, H1 {ARROW[tr['H1']]}, H4 {ARROW[tr['H4']]})")
+    if send(txt):
+        seen.append({"t": str(now), "s": side, "p": L})
+
+
 def fmt_plan(price, plans, direction, why, ana):
     tr = ana["trends"]
     if direction:
@@ -469,6 +536,15 @@ def fmt_plan(price, plans, direction, why, ana):
         mark = "əsas, trend" if side == direction else ("trendə qarşı, riskli" if direction else "")
         lines.append(f"\n{'🔴' if side == 'SELL' else '🟢'} {side} {p['price']:.2f}" + (f" ({mark})" if mark else "") + f" | güc ×{p['strength']}")
         lines.append(f"SL {p['sl']:.2f} | TP1 {p['tp1']:.2f} | TP2 {p['tp2']:.2f}")
+    up, dn = plans.get("SELL"), plans.get("BUY")
+    if up or dn:
+        lines.append("\n⚡ Qırılma planı (M15 şamı bağlananda):")
+        if up:
+            bp = break_plan(ana, "BUY", up["price"], up["price"])
+            lines.append(f"BUY: {up['price']:.2f}-dən yuxarı bağlansa → SL {bp['sl']:.2f} | TP1 {bp['tp1']:.2f} | TP2 {bp['tp2']:.2f}")
+        if dn:
+            bp = break_plan(ana, "SELL", dn["price"], dn["price"])
+            lines.append(f"SELL: {dn['price']:.2f}-dən aşağı bağlansa → SL {bp['sl']:.2f} | TP1 {bp['tp1']:.2f} | TP2 {bp['tp2']:.2f}")
     lines.append("\nQiymət səviyyəyə çatanda M5 şamının təsdiqini gözlə.")
     return "\n".join(lines)
 
@@ -525,6 +601,7 @@ def _run(state):
     ana = analyze(full)
     if manual:
         send(f"TEST — BOT İŞLƏYİR (siqnal deyil). Qiymət {ana['price']:.2f}")
+    check_breakouts(state, full, ana, pd.Timestamp(now))
     update_plan(state, ana, t, force=manual)
 
 
