@@ -1,54 +1,60 @@
 name: gold-bot
-
 on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
-      auto:
-        description: "auto"
-        required: false
-        default: "false"
-
+      check:
+        description: "Yalnız məlumat yoxlaması (CHECK=1)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
 concurrency:
   group: gold-bot
   cancel-in-progress: false
-
-permissions:
-  contents: write
-
 jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-
-
-      - uses: actions/checkout@v6
-        with:
-          ref: main
-
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests pandas matplotlib
-      - name: run bot
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Testlər
+        if: github.event_name == 'workflow_dispatch'
+        run: python -m unittest -q test_bot
+      - name: Bot
         env:
-          TD_API_KEY: ${{ secrets.TD_API_KEY }}
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          AUTO: ${{ github.event.inputs.auto }}
+          TD_API_KEY: ${{ secrets.TD_API_KEY }}
+          CHECK: ${{ inputs.check && '1' || '0' }}
+          ZONE_MIN_STRENGTH: ${{ vars.ZONE_MIN_STRENGTH }}
+          ZONE_MAX_PER_SIDE: ${{ vars.ZONE_MAX_PER_SIDE }}
+          ZONE_NEAR: ${{ vars.ZONE_NEAR }}
+          ZONE_CANCEL_MSG: ${{ vars.ZONE_CANCEL_MSG }}
+          ZONE_EXPIRE_HOURS: ${{ vars.ZONE_EXPIRE_HOURS }}
+          ZONE_RUNAWAY: ${{ vars.ZONE_RUNAWAY }}
+          ZONE_REPEAT_MIN: ${{ vars.ZONE_REPEAT_MIN }}
+          ZONE_SAME_DIST: ${{ vars.ZONE_SAME_DIST }}
+          SL_MAX: ${{ vars.SL_MAX }}
+          ALLOW_COUNTER: ${{ vars.ALLOW_COUNTER }}
+        run: python bot.py
+      - name: State-i saxla
+        if: always() && !inputs.check
         run: |
-          if [ "$AUTO" = "true" ]; then export GITHUB_EVENT_NAME=schedule; fi
-          python bot.py
-      - name: save state
-        if: always()
-        run: |
+          [ -f state.json ] || exit 0
           git config user.name "gold-bot"
           git config user.email "gold-bot@users.noreply.github.com"
-          git add state.json || true
-          if ! git diff --cached --quiet; then
-            git commit -m "state"
-            git pull --rebase
-            git push
-          fi
+          git add -f state.json
+          git diff --cached --quiet && exit 0
+          git commit -m "state [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 5
+          done
+          exit 1
