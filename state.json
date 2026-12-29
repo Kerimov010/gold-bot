@@ -1,6 +1,6 @@
 {
  "v": 3,
- "seq": 15,
+ "seq": 16,
  "signals": [
   {
    "id": "S0001",
@@ -682,11 +682,11 @@
    "R": 5.0,
    "rr1": 1.7,
    "rr2": 2.36,
-   "status": "WAITING",
+   "status": "CANCELLED",
    "created": "2026-12-29 10:00:47.958572",
    "act_ts": null,
    "closed": false,
-   "touched": false,
+   "touched": true,
    "counter": false,
    "h4_warn": true,
    "strength": 4,
@@ -695,18 +695,65 @@
     "H1": "SELL",
     "H4": "SELL"
    },
-   "last_ts": "2026-12-29 10:20:00",
+   "last_ts": "2026-12-29 10:25:00",
    "hist": [
     [
      "WAITING",
      "2026-12-29 10:00:47.958572"
+    ],
+    [
+     "CANCELLED",
+     "2026-12-29 10:30:38.683998"
+    ]
+   ],
+   "ann": {
+    "status:WAITING": true,
+    "status:CANCELLED": true
+   },
+   "price0": 3611.22374,
+   "c_ts": "2026-12-29 10:00:00",
+   "lvl_missing": 0,
+   "cancel_reason": "səviyyə qırıldı (M15 şamı 3602.43-dən aşağı bağlandı)",
+   "end_ts": "2026-12-29 10:30:38.683998"
+  },
+  {
+   "id": "S0016",
+   "type": "LEVEL",
+   "side": "BUY",
+   "level": 3596.93,
+   "entry": 3596.93,
+   "entry_px": null,
+   "sl": 3591.93,
+   "tp1": 3601.93,
+   "tp2": 3606.04,
+   "R": 5.0,
+   "rr1": 1.0,
+   "rr2": 1.82,
+   "status": "WAITING",
+   "created": "2026-12-29 10:30:38.683998",
+   "act_ts": null,
+   "closed": false,
+   "touched": false,
+   "counter": false,
+   "h4_warn": true,
+   "strength": 3,
+   "trend": {
+    "M15": "BUY",
+    "H1": "SELL",
+    "H4": "SELL"
+   },
+   "last_ts": "2026-12-29 10:25:00",
+   "hist": [
+    [
+     "WAITING",
+     "2026-12-29 10:30:38.683998"
     ]
    ],
    "ann": {
     "status:WAITING": true
    },
-   "price0": 3611.22374,
-   "c_ts": "2026-12-29 10:00:00",
+   "price0": 3600.76146,
+   "c_ts": "2026-12-29 10:30:00",
    "lvl_missing": 0
   }
  ],
@@ -744,7 +791,9 @@
   "S0013:TP1_HIT:BE",
   "S0014:WAITING",
   "S0014:CANCELLED",
-  "S0015:WAITING"
+  "S0015:WAITING",
+  "S0015:CANCELLED",
+  "S0016:WAITING"
  ],
  "cool": [
   {
@@ -770,6 +819,18 @@
    "p": 3606.54,
    "r": 3.0,
    "until": "2026-12-29 12:00:47.958572"
+  },
+  {
+   "side": "BUY",
+   "p": 3602.43,
+   "r": 3.0,
+   "until": "2026-12-29 12:30:38.683998"
+  },
+  {
+   "side": "*",
+   "p": 3606.5449099999996,
+   "r": 3.0,
+   "until": "2026-12-29 12:30:38.683998"
   }
  ],
  "dir": {
@@ -777,11 +838,11 @@
   "cand": null,
   "n": 0
  },
- "brk_last": "2026-12-29 10:00:00",
+ "brk_last": "2026-12-29 10:15:00",
  "fail_streak": 0,
  "pause_until": "2026-12-27 06:20:37.938186",
  "created": "2026-12-27 04:20:37.938162+00:00",
- "saved_at": "2026-12-29 10:25:33.548895+00:00",
+ "saved_at": "2026-12-29 10:30:39.668004+00:00",
  "brk_dir": {
   "cur": "BUY",
   "cand": null,
