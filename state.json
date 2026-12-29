@@ -1,6 +1,6 @@
 {
  "v": 3,
- "seq": 7,
+ "seq": 8,
  "signals": [
   {
    "id": "S0001",
@@ -330,6 +330,46 @@
    "lvl_missing": 0,
    "cancel_reason": "faktiki RR aşağıdır (giriş 3599.26: RR1 0.37 / RR2 0.92, minimum 0.8 / 1.5)",
    "end_ts": "2026-12-29 02:20:36.847610"
+  },
+  {
+   "id": "S0008",
+   "type": "LEVEL",
+   "side": "BUY",
+   "level": 3602.45,
+   "entry": 3602.45,
+   "entry_px": null,
+   "sl": 3597.45,
+   "tp1": 3610.97,
+   "tp2": 3613.93,
+   "R": 5.0,
+   "rr1": 1.7,
+   "rr2": 2.3,
+   "status": "WAITING",
+   "created": "2026-12-29 02:30:44.033435",
+   "act_ts": null,
+   "closed": false,
+   "touched": false,
+   "counter": false,
+   "h4_warn": true,
+   "strength": 4,
+   "trend": {
+    "M15": "BUY",
+    "H1": "SELL",
+    "H4": "SELL"
+   },
+   "last_ts": "2026-12-29 02:25:00",
+   "hist": [
+    [
+     "WAITING",
+     "2026-12-29 02:30:44.033435"
+    ]
+   ],
+   "ann": {
+    "status:WAITING": true
+   },
+   "price0": 3607.17015,
+   "c_ts": "2026-12-29 02:30:00",
+   "lvl_missing": 0
   }
  ],
  "outbox": [],
@@ -349,7 +389,8 @@
   "S0006:WAITING",
   "S0006:CANCELLED",
   "S0007:WAITING",
-  "S0007:CANCELLED"
+  "S0007:CANCELLED",
+  "S0008:WAITING"
  ],
  "cool": [
   {
@@ -388,11 +429,11 @@
   "cand": null,
   "n": 0
  },
- "brk_last": "2026-12-28 16:45:00",
+ "brk_last": "2026-12-28 18:45:00",
  "fail_streak": 0,
  "pause_until": "2026-12-27 06:20:37.938186",
  "created": "2026-12-27 04:20:37.938162+00:00",
- "saved_at": "2026-12-29 02:25:42.444944+00:00",
+ "saved_at": "2026-12-29 02:30:45.294783+00:00",
  "brk_dir": {
   "cur": "SELL",
   "cand": null,
