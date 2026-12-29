@@ -8,6 +8,10 @@ on:
         description: "Yalnız məlumat yoxlaması (CHECK=1)"
         type: boolean
         default: false
+      auto:
+        description: "Xarici taymer"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -25,7 +29,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Testlər
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && !inputs.auto
         run: python -m unittest -q test_bot
       - name: Bot
         env:
@@ -33,6 +37,7 @@ jobs:
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           TD_API_KEY: ${{ secrets.TD_API_KEY }}
           CHECK: ${{ inputs.check && '1' || '0' }}
+          AUTO: ${{ inputs.auto && '1' || '0' }}
           ZONE_MIN_STRENGTH: ${{ vars.ZONE_MIN_STRENGTH }}
           ZONE_MAX_PER_SIDE: ${{ vars.ZONE_MAX_PER_SIDE }}
           ZONE_NEAR: ${{ vars.ZONE_NEAR }}
@@ -43,7 +48,9 @@ jobs:
           ZONE_SAME_DIST: ${{ vars.ZONE_SAME_DIST }}
           SL_MAX: ${{ vars.SL_MAX }}
           ALLOW_COUNTER: ${{ vars.ALLOW_COUNTER }}
-        run: python bot.py
+        run: |
+          if [ "$AUTO" = "1" ]; then export GITHUB_EVENT_NAME=schedule; fi
+          python bot.py
       - name: State-i saxla
         if: always() && !inputs.check
         run: |
