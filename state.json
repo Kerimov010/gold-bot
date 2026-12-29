@@ -1,6 +1,6 @@
 {
  "v": 3,
- "seq": 6,
+ "seq": 7,
  "signals": [
   {
    "id": "S0001",
@@ -250,7 +250,7 @@
    "R": 5.0,
    "rr1": 0.89,
    "rr2": 1.7,
-   "status": "WAITING",
+   "status": "CANCELLED",
    "created": "2026-12-29 02:03:40.208375",
    "act_ts": null,
    "closed": false,
@@ -263,18 +263,65 @@
     "H1": "SELL",
     "H4": "SELL"
    },
-   "last_ts": "2026-12-29 01:55:00",
+   "last_ts": "2026-12-29 02:00:00",
    "hist": [
     [
      "WAITING",
      "2026-12-29 02:03:40.208375"
+    ],
+    [
+     "CANCELLED",
+     "2026-12-29 02:05:33.199224"
+    ]
+   ],
+   "ann": {
+    "status:WAITING": true,
+    "status:CANCELLED": true
+   },
+   "price0": 3606.83115,
+   "c_ts": "2026-12-29 02:00:00",
+   "lvl_missing": 0,
+   "cancel_reason": "M15 trend dəyişdi",
+   "end_ts": "2026-12-29 02:05:33.199224"
+  },
+  {
+   "id": "S0007",
+   "type": "LEVEL",
+   "side": "BUY",
+   "level": 3596.93,
+   "entry": 3596.93,
+   "entry_px": null,
+   "sl": 3591.93,
+   "tp1": 3601.95,
+   "tp2": 3606.04,
+   "R": 5.0,
+   "rr1": 1.0,
+   "rr2": 1.82,
+   "status": "WAITING",
+   "created": "2026-12-29 02:05:33.199224",
+   "act_ts": null,
+   "closed": false,
+   "touched": false,
+   "counter": false,
+   "h4_warn": true,
+   "strength": 3,
+   "trend": {
+    "M15": "BUY",
+    "H1": "SELL",
+    "H4": "SELL"
+   },
+   "last_ts": "2026-12-29 02:00:00",
+   "hist": [
+    [
+     "WAITING",
+     "2026-12-29 02:05:33.199224"
     ]
    ],
    "ann": {
     "status:WAITING": true
    },
-   "price0": 3606.83115,
-   "c_ts": "2026-12-29 02:00:00",
+   "price0": 3602.25168,
+   "c_ts": "2026-12-29 02:05:00",
    "lvl_missing": 0
   }
  ],
@@ -292,7 +339,9 @@
   "S0004:CANCELLED",
   "S0005:WAITING",
   "S0005:CANCELLED",
-  "S0006:WAITING"
+  "S0006:WAITING",
+  "S0006:CANCELLED",
+  "S0007:WAITING"
  ],
  "cool": [
   {
@@ -300,18 +349,24 @@
    "p": 3602.45,
    "r": 3.0,
    "until": "2026-12-29 04:03:40.208375"
+  },
+  {
+   "side": "SELL",
+   "p": 3611.47,
+   "r": 3.0,
+   "until": "2026-12-29 04:05:33.199224"
   }
  ],
  "dir": {
-  "cur": "SELL",
-  "cand": "BUY",
-  "n": 1
+  "cur": "BUY",
+  "cand": null,
+  "n": 0
  },
- "brk_last": "2026-12-28 06:45:00",
+ "brk_last": "2026-12-28 08:45:00",
  "fail_streak": 0,
  "pause_until": "2026-12-27 06:20:37.938186",
  "created": "2026-12-27 04:20:37.938162+00:00",
- "saved_at": "2026-12-29 02:03:41.672067+00:00",
+ "saved_at": "2026-12-29 02:05:35.035914+00:00",
  "brk_dir": {
   "cur": "SELL",
   "cand": null,
