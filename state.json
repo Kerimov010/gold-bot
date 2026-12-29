@@ -536,7 +536,7 @@
    "created": "2026-12-29 05:35:27.411011",
    "act_ts": null,
    "closed": false,
-   "touched": false,
+   "touched": true,
    "counter": false,
    "h4_warn": true,
    "strength": 6,
@@ -545,7 +545,7 @@
     "H1": "SELL",
     "H4": "SELL"
    },
-   "last_ts": "2026-12-29 05:30:00",
+   "last_ts": "2026-12-29 05:35:00",
    "hist": [
     [
      "WAITING",
@@ -623,7 +623,7 @@
  "fail_streak": 0,
  "pause_until": "2026-12-27 06:20:37.938186",
  "created": "2026-12-27 04:20:37.938162+00:00",
- "saved_at": "2026-12-29 05:35:27.864170+00:00",
+ "saved_at": "2026-12-29 05:40:36.125292+00:00",
  "brk_dir": {
   "cur": "BUY",
   "cand": null,
