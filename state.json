@@ -3,100 +3,6 @@
  "seq": 17,
  "signals": [
   {
-   "id": "S0001",
-   "type": "LEVEL",
-   "side": "BUY",
-   "level": 3633.6,
-   "entry": 3633.6,
-   "entry_px": null,
-   "sl": 3628.6,
-   "tp1": 3639.98,
-   "tp2": 3645.1,
-   "R": 5.0,
-   "rr1": 1.28,
-   "rr2": 2.3,
-   "status": "CANCELLED",
-   "created": "2026-12-27 23:13:48.427053",
-   "act_ts": null,
-   "closed": false,
-   "touched": true,
-   "counter": false,
-   "h4_warn": false,
-   "strength": 12,
-   "trend": {
-    "M15": "NEUTRAL",
-    "H1": "NEUTRAL",
-    "H4": "NEUTRAL"
-   },
-   "last_ts": "2026-12-27 23:20:00",
-   "hist": [
-    [
-     "WAITING",
-     "2026-12-27 23:13:48.427053"
-    ],
-    [
-     "CANCELLED",
-     "2026-12-28 02:54:18.968244"
-    ]
-   ],
-   "ann": {
-    "status:WAITING": true,
-    "status:CANCELLED": true
-   },
-   "price0": 3635.98967,
-   "c_ts": "2026-12-27 23:10:00",
-   "lvl_missing": 0,
-   "cancel_reason": "SL səviyyəsinə çatdı, giriş təsdiqlənməmişdi",
-   "end_ts": "2026-12-28 02:54:18.968244"
-  },
-  {
-   "id": "S0002",
-   "type": "LEVEL",
-   "side": "SELL",
-   "level": 3640.48,
-   "entry": 3640.48,
-   "entry_px": null,
-   "sl": 3645.48,
-   "tp1": 3634.1,
-   "tp2": 3628.74,
-   "R": 5.0,
-   "rr1": 1.28,
-   "rr2": 2.35,
-   "status": "CANCELLED",
-   "created": "2026-12-27 23:13:48.427053",
-   "act_ts": null,
-   "closed": false,
-   "touched": true,
-   "counter": false,
-   "h4_warn": false,
-   "strength": 9,
-   "trend": {
-    "M15": "NEUTRAL",
-    "H1": "NEUTRAL",
-    "H4": "NEUTRAL"
-   },
-   "last_ts": "2026-12-28 01:15:00",
-   "hist": [
-    [
-     "WAITING",
-     "2026-12-27 23:13:48.427053"
-    ],
-    [
-     "CANCELLED",
-     "2026-12-28 02:54:18.968244"
-    ]
-   ],
-   "ann": {
-    "status:WAITING": true,
-    "status:CANCELLED": true
-   },
-   "price0": 3635.98967,
-   "c_ts": "2026-12-27 23:10:00",
-   "lvl_missing": 0,
-   "cancel_reason": "giriş gecikib (qiymət səviyyədən 11.1$ uzaqlaşıb)",
-   "end_ts": "2026-12-28 02:54:18.968244"
-  },
-  {
    "id": "S0003",
    "type": "LEVEL",
    "side": "BUY",
@@ -917,7 +823,7 @@
  "fail_streak": 0,
  "pause_until": "2026-12-27 06:20:37.938186",
  "created": "2026-12-27 04:20:37.938162+00:00",
- "saved_at": "2026-12-30 02:50:48.278691+00:00",
+ "saved_at": "2026-12-30 02:55:30.145980+00:00",
  "brk_dir": {
   "cur": "SELL",
   "cand": null,
