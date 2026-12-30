@@ -729,7 +729,7 @@
    "R": 5.0,
    "rr1": 0.93,
    "rr2": 2.74,
-   "status": "WAITING",
+   "status": "CANCELLED",
    "created": "2026-12-30 08:40:34.480282",
    "act_ts": null,
    "closed": false,
@@ -742,19 +742,26 @@
     "H1": "SELL",
     "H4": "SELL"
    },
-   "last_ts": "2026-12-30 08:35:00",
+   "last_ts": "2026-12-30 08:40:00",
    "hist": [
     [
      "WAITING",
      "2026-12-30 08:40:34.480282"
+    ],
+    [
+     "CANCELLED",
+     "2026-12-30 08:45:36.652696"
     ]
    ],
    "ann": {
-    "status:WAITING": true
+    "status:WAITING": true,
+    "status:CANCELLED": true
    },
    "price0": 3556.11277,
    "c_ts": "2026-12-30 08:40:00",
-   "lvl_missing": 0
+   "lvl_missing": 0,
+   "cancel_reason": "qiymət səviyyədən 24$ uzaqlaşdı",
+   "end_ts": "2026-12-30 08:45:36.652696"
   }
  ],
  "outbox": [],
@@ -797,19 +804,27 @@
   "S0016:CANCELLED",
   "S0017:WAITING",
   "S0017:CANCELLED",
-  "S0018:WAITING"
+  "S0018:WAITING",
+  "S0018:CANCELLED"
  ],
- "cool": [],
+ "cool": [
+  {
+   "side": "BUY",
+   "p": 3533.04,
+   "r": 3.0,
+   "until": "2026-12-30 10:45:36.652696"
+  }
+ ],
  "dir": {
   "cur": "BUY",
   "cand": null,
   "n": 0
  },
- "brk_last": "2026-12-30 08:15:00",
+ "brk_last": "2026-12-30 08:30:00",
  "fail_streak": 0,
  "pause_until": "2026-12-27 06:20:37.938186",
  "created": "2026-12-27 04:20:37.938162+00:00",
- "saved_at": "2026-12-30 08:40:35.293523+00:00",
+ "saved_at": "2026-12-30 08:45:37.429066+00:00",
  "brk_dir": {
   "cur": "BUY",
   "cand": null,
