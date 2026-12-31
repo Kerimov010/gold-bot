@@ -51,10 +51,29 @@ jobs:
       - name: Real XAUUSD M5 (Dukascopy bid + ask)
         if: env.MODE == 'backtest' && hashFiles('data/broker_m5.csv') == ''
         run: |
-          TO=$(date -u +%F)
-          if [[ "$TO" > "2027-01-01" ]]; then TO=2027-01-01; fi
+          END=$(date -u +%F)
+          if [[ "$END" > "2027-01-01" ]]; then END=2027-01-01; fi
+          mkdir -p data/duka
           for SIDE in bid ask; do
-            npx --yes dukascopy-node@1.45.0 -i xauusd -from 2022-12-01 -to "$TO" -t m5 -p $SIDE -f csv -dir data/duka -r 5 -rp 2000
+            M=2022-12-01
+            while [[ "$M" < "$END" ]]; do
+              N=$(date -u -d "$M +1 month" +%F)
+              if [[ "$N" > "$END" ]]; then N=$END; fi
+              OK=0
+              for TRY in 1 2 3 4; do
+                if npx --yes dukascopy-node@1.45.0 -i xauusd -from $M -to $N -t m5 -p $SIDE -f csv -dir parts/$SIDE --cache -bs 5 -bp 1500 -r 5 -rp 3000; then OK=1; break; fi
+                echo "Təkrar cəhd $TRY: $SIDE $M"; sleep $((TRY * 30))
+              done
+              if [ $OK = 0 ]; then
+                DEBUG='dukascopy-node:*' npx --yes dukascopy-node@1.45.0 -i xauusd -from $M -to $N -t m5 -p $SIDE -f csv -dir parts/$SIDE || true
+                echo "Yüklənmədi: $SIDE $M"; exit 1
+              fi
+              M=$N
+            done
+            OUT=data/duka/xauusd-m5-$SIDE-all.csv
+            echo "timestamp,open,high,low,close" > $OUT
+            for F in parts/$SIDE/*.csv; do tail -n +2 "$F" | sed -e '$a\'; done >> $OUT
+            wc -l $OUT
           done
       - if: env.MODE == 'backtest'
         uses: actions/upload-artifact@v4
