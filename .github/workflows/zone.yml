@@ -1,0 +1,116 @@
+name: zones
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1-5"
+    - cron: "47 10 * * 1-5"
+    - cron: "17 15 * * 1-5"
+concurrency: zones
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q "pandas<3" requests
+      - env:
+          TG: ${{ secrets.TG_TOKEN }}
+          CHAT: ${{ secrets.TG_CHAT_ID }}
+          KEY: ${{ secrets.TD_API_KEY }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          cat > z.py <<'PY'
+          import os, time, numpy as np, pandas as pd, requests
+          Q = pd.Timedelta("15min")
+          def send(t):
+              r = requests.post(f"https://api.telegram.org/bot{os.environ['TG']}/sendMessage",
+                                json={"chat_id": os.environ["CHAT"], "text": t}, timeout=30).json()
+              if not r.get("ok"): raise RuntimeError("Telegram: " + str(r.get("description")))
+          def fetch():
+              d = requests.get("https://api.twelvedata.com/time_series", timeout=30,
+                               params={"symbol": "XAU/USD", "interval": "15min", "outputsize": 5000, "timezone": "UTC", "order": "ASC"},
+                               headers={"Authorization": "apikey " + os.environ["KEY"]}).json()
+              if d.get("status") != "ok": raise RuntimeError("Twelve Data: " + str(d.get("message"))[:150])
+              M = pd.DataFrame(d["values"]).set_index("datetime")
+              M.index = pd.to_datetime(M.index, utc=True)
+              return M[["open", "high", "low", "close"]].astype(float)
+          def analyse(M, now):
+              w, h = M.index.dayofweek, M.index.hour
+              M = M[(M.index + Q <= now) & ~((w == 5) | ((w == 6) & (h < 22)) | ((w == 4) & (h >= 22))) & (M.high > M.low)]
+              H = M.resample("1h").agg({"open": "first", "high": "max", "low": "min", "close": "last"}).dropna()
+              pc = H.close.shift()
+              atr = pd.concat([H.high - H.low, (H.high - pc).abs(), (H.low - pc).abs()], axis=1).max(axis=1).rolling(24).mean()
+              atr.index = atr.index + pd.Timedelta("1h")
+              A = atr.reindex(M.index + Q, method="ffill").values
+              D = M.close.resample("1D").last().dropna()
+              day = M.index.normalize(); hr = M.index.hour
+              trend = np.sign(D - D.ewm(span=20, adjust=False).mean()).shift(1)
+              a = M[hr < 7]
+              hi = a.high.groupby(a.index.normalize()).max(); lo = a.low.groupby(a.index.normalize()).min()
+              s = pd.Series(0, index=M.index); ses = (hr >= 7) & (hr < 17)
+              s[ses & (M.close > hi.reindex(day).values)] = 1
+              s[ses & (M.close < lo.reindex(day).values)] = -1
+              f = s[s != 0]; f = f[~f.index.normalize().duplicated()]
+              f = f[f.values == trend.reindex(f.index.normalize()).values]
+              return M, A, f, hi, lo, D
+          def busy_until(M, A, f, upto):
+              free = M.index[0]
+              for t, d in f[f.index < upto].items():
+                  i = M.index.get_loc(t)
+                  if t < free or i + 1 >= len(M) or not np.isfinite(A[i]): continue
+                  e = M.close.iloc[i] + d * 0.3; risk = 2 * A[i]
+                  free = M.index[-1] + Q
+                  for j in range(i + 1, len(M)):
+                      r = M.iloc[j]
+                      hit = d * ((r.low if d == 1 else r.high) - (e - d * risk)) <= 0 or d * ((r.high if d == 1 else r.low) - (e + d * 3 * risk)) >= 0
+                      if hit or M.index[j] - t >= pd.Timedelta("72h"):
+                          free = M.index[j]; break
+              return free
+          def zones(now):
+              M, A, f, hi, lo, D = analyse(fetch(), now)
+              today = now.normalize()
+              if today not in hi.index or now.hour < 7:
+                  send("✅ Bot işləyir. Bu günün zonaları 07:00 UTC-dən (Bakı 11:00) sonra hazır olacaq.")
+                  return
+              past = D[D.index < today]
+              up = past.iloc[-1] > past.ewm(span=20, adjust=False).mean().iloc[-1]
+              x, y = hi[today], lo[today]
+              plan = (f"🟢 BUY: M15 şamı {x:.2f} üstündə bağlansa.\n❌ Əvvəlcə {y:.2f} altında bağlansa, bu gün siqnal yoxdur." if up else
+                      f"🔴 SELL: M15 şamı {y:.2f} altında bağlansa.\n❌ Əvvəlcə {x:.2f} üstündə bağlansa, bu gün siqnal yoxdur.")
+              send(f"📍 XAUUSD bu günün zonaları\nYuxarı: {x:.2f}\nAşağı: {y:.2f}\nQiymət: {M.close.iloc[-1]:.2f}\n\n{plan}\nTrend: {'yuxarı' if up else 'aşağı'}\nSiqnal saatı Bakı 11:00-21:00.")
+          def check(now, sent):
+              M, A, f, hi, lo, D = analyse(fetch(), now)
+              if not len(f): return "siqnal yoxdur"
+              t = f.index[-1]; d = int(f.iloc[-1])
+              if now - (t + Q) >= pd.Timedelta("14min") or t in sent: return "siqnal yoxdur"
+              if busy_until(M, A, f, t) > t: return "əvvəlki siqnal hələ açıqdır"
+              i = M.index.get_loc(t); e = M.close.iloc[i] + d * 0.3; risk = 2 * A[i]
+              send(f"{'🟢 BUY' if d == 1 else '🔴 SELL'} — XAUUSD (M15)\nEntry: {e:.2f}\nSL: {e - d * risk:.2f}\nTP: {e + d * 3 * risk:.2f}\n"
+                   f"R/R 1:3, maks. 72 saat\nSəbəb: Asiya diapazonu qırıldı, günlük trend eyni istiqamətdə.\n"
+                   f"Qiymət girişdən {0.25 * risk:.2f}-dən çox uzaqlaşıbsa, girmə.\n⚠️ Zəmanət yoxdur. 2023-2024 testində zərər edib. Əvvəlcə demo.")
+              sent.add(t)
+              return "siqnal göndərildi"
+          def main():
+              sent, errors, end = set(), 0, time.time() + 345 * 60
+              if os.environ.get("EVENT") == "workflow_dispatch":
+                  try: zones(pd.Timestamp.now(tz="UTC"))
+                  except Exception as e: send("⚠️ " + str(e)[:200])
+              while time.time() < end:
+                  time.sleep(900 - time.time() % 900 + 20)
+                  now = pd.Timestamp.now(tz="UTC")
+                  if now.dayofweek >= 5 or (now.hour >= 17 and now.minute >= 10): break
+                  if now.hour < 7: continue
+                  try:
+                      if now.hour == 7 and now.minute < 10: zones(now)
+                      print(now, check(now, sent), flush=True)
+                      errors = 0
+                  except Exception as e:
+                      errors += 1
+                      print("XƏTA:", type(e).__name__, str(e)[:150] if isinstance(e, RuntimeError) else "", flush=True)
+                      if errors == 3: send("⚠️ Bot 3 dəfə ardıcıl xəta verdi. Actions jurnalına baxın.")
+          if __name__ == "__main__":
+              main()
+          PY
+          python z.py
