@@ -3,100 +3,6 @@
  "seq": 26,
  "signals": [
   {
-   "id": "S0005",
-   "type": "LEVEL",
-   "side": "SELL",
-   "level": 3602.45,
-   "entry": 3602.45,
-   "entry_px": null,
-   "sl": 3607.45,
-   "tp1": 3596.29,
-   "tp2": 3584.42,
-   "R": 5.0,
-   "rr1": 1.23,
-   "rr2": 3.61,
-   "status": "CANCELLED",
-   "created": "2026-12-28 21:22:14.343674",
-   "act_ts": null,
-   "closed": false,
-   "touched": true,
-   "counter": false,
-   "h4_warn": false,
-   "strength": 4,
-   "trend": {
-    "M15": "SELL",
-    "H1": "SELL",
-    "H4": "SELL"
-   },
-   "last_ts": "2026-12-28 23:30:00",
-   "hist": [
-    [
-     "WAITING",
-     "2026-12-28 21:22:14.343674"
-    ],
-    [
-     "CANCELLED",
-     "2026-12-29 02:03:40.208375"
-    ]
-   ],
-   "ann": {
-    "status:WAITING": true,
-    "status:CANCELLED": true
-   },
-   "price0": 3594.6719,
-   "c_ts": "2026-12-28 21:20:00",
-   "lvl_missing": 0,
-   "cancel_reason": "faktiki RR aşağıdır (giriş 3601.21: RR1 0.79 / RR2 2.69, minimum 0.8 / 1.5)",
-   "end_ts": "2026-12-29 02:03:40.208375"
-  },
-  {
-   "id": "S0006",
-   "type": "LEVEL",
-   "side": "SELL",
-   "level": 3611.47,
-   "entry": 3611.47,
-   "entry_px": null,
-   "sl": 3616.47,
-   "tp1": 3607.04,
-   "tp2": 3602.95,
-   "R": 5.0,
-   "rr1": 0.89,
-   "rr2": 1.7,
-   "status": "CANCELLED",
-   "created": "2026-12-29 02:03:40.208375",
-   "act_ts": null,
-   "closed": false,
-   "touched": false,
-   "counter": false,
-   "h4_warn": false,
-   "strength": 6,
-   "trend": {
-    "M15": "BUY",
-    "H1": "SELL",
-    "H4": "SELL"
-   },
-   "last_ts": "2026-12-29 02:00:00",
-   "hist": [
-    [
-     "WAITING",
-     "2026-12-29 02:03:40.208375"
-    ],
-    [
-     "CANCELLED",
-     "2026-12-29 02:05:33.199224"
-    ]
-   ],
-   "ann": {
-    "status:WAITING": true,
-    "status:CANCELLED": true
-   },
-   "price0": 3606.83115,
-   "c_ts": "2026-12-29 02:00:00",
-   "lvl_missing": 0,
-   "cancel_reason": "M15 trend dəyişdi",
-   "end_ts": "2026-12-29 02:05:33.199224"
-  },
-  {
    "id": "S0007",
    "type": "LEVEL",
    "side": "BUY",
@@ -1129,7 +1035,7 @@
  "fail_streak": 0,
  "pause_until": "2026-12-27 06:20:37.938186",
  "created": "2026-12-27 04:20:37.938162+00:00",
- "saved_at": "2026-12-31 02:00:44.774958+00:00",
+ "saved_at": "2026-12-31 02:05:33.882964+00:00",
  "brk_dir": {
   "cur": "SELL",
   "cand": null,
