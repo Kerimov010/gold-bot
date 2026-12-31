@@ -1,0 +1,71 @@
+name: xauusd-bot
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test / backtest / check / loop"
+        type: choice
+        options: [test, backtest, check, loop]
+        default: test
+  schedule:
+    - cron: "47 6 * * 1-5"
+    - cron: "17 12 * * 1-5"
+    - cron: "47 17 * * 1-5"
+permissions:
+  contents: write
+concurrency:
+  group: xauusd-${{ inputs.mode == 'backtest' && 'research' || 'live' }}
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    env:
+      TG_TOKEN: ${{ secrets.TG_TOKEN }}
+      TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+      TD_API_KEY: ${{ secrets.TD_API_KEY }}
+      SPREAD: ${{ vars.SPREAD }}
+      SLIPPAGE: ${{ vars.SLIPPAGE }}
+      COMMISSION: ${{ vars.COMMISSION }}
+      BROKER_TZ: ${{ vars.BROKER_TZ }}
+      MT5_POINT: ${{ vars.MT5_POINT }}
+      MODE: ${{ inputs.mode || 'loop' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v test_bot
+      - run: |
+          git config user.name "xauusd-bot"
+          git config user.email "actions@users.noreply.github.com"
+      - if: env.MODE != 'backtest'
+        run: python bot.py "$MODE"
+      - if: env.MODE == 'backtest'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Real XAUUSD M5 (Dukascopy bid + ask)
+        if: env.MODE == 'backtest' && hashFiles('data/broker_m5.csv') == ''
+        run: |
+          TO=$(date -u +%F)
+          if [[ "$TO" > "2027-01-01" ]]; then TO=2027-01-01; fi
+          for SIDE in bid ask; do
+            npx --yes dukascopy-node@1.45.0 -i xauusd -from 2022-12-01 -to "$TO" -t m5 -p $SIDE -f csv -dir data/duka -r 5 -rp 2000
+          done
+      - if: env.MODE == 'backtest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-data
+          path: data/
+      - if: env.MODE == 'backtest'
+        run: |
+          python backtest.py
+          cat BACKTEST_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          git add BACKTEST_REPORT.md approved.json
+          if [ -f oos_log.txt ]; then git add oos_log.txt; fi
+          git diff --cached --quiet || git commit -m "backtest report [skip ci]"
+          git pull --rebase && git push
