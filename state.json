@@ -3,53 +3,6 @@
  "seq": 32,
  "signals": [
   {
-   "id": "S0012",
-   "type": "LEVEL",
-   "side": "BUY",
-   "level": 3606.54,
-   "entry": 3606.54,
-   "entry_px": null,
-   "sl": 3601.54,
-   "tp1": 3610.97,
-   "tp2": 3614.25,
-   "R": 5.0,
-   "rr1": 0.89,
-   "rr2": 1.54,
-   "status": "CANCELLED",
-   "created": "2026-12-29 05:35:27.411011",
-   "act_ts": null,
-   "closed": false,
-   "touched": true,
-   "counter": false,
-   "h4_warn": true,
-   "strength": 6,
-   "trend": {
-    "M15": "BUY",
-    "H1": "SELL",
-    "H4": "SELL"
-   },
-   "last_ts": "2026-12-29 05:45:00",
-   "hist": [
-    [
-     "WAITING",
-     "2026-12-29 05:35:27.411011"
-    ],
-    [
-     "CANCELLED",
-     "2026-12-29 05:50:40.529474"
-    ]
-   ],
-   "ann": {
-    "status:WAITING": true,
-    "status:CANCELLED": true
-   },
-   "price0": 3609.66083,
-   "c_ts": "2026-12-29 05:35:00",
-   "lvl_missing": 0,
-   "cancel_reason": "giriş gecikib (qiymət səviyyədən 5.3$ uzaqlaşıb)",
-   "end_ts": "2026-12-29 05:50:40.529474"
-  },
-  {
    "id": "S0013",
    "type": "LEVEL",
    "side": "BUY",
@@ -1128,7 +1081,7 @@
  "fail_streak": 0,
  "pause_until": "2026-12-27 06:20:37.938186",
  "created": "2026-12-27 04:20:37.938162+00:00",
- "saved_at": "2026-12-31 05:50:37.617331+00:00",
+ "saved_at": "2026-12-31 05:55:33.946692+00:00",
  "brk_dir": {
   "cur": "BUY",
   "cand": null,
