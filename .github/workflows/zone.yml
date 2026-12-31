@@ -79,7 +79,7 @@ jobs:
               x, y = hi[today], lo[today]
               plan = (f"🟢 BUY: M15 şamı {x:.2f} üstündə bağlansa.\n❌ Əvvəlcə {y:.2f} altında bağlansa, bu gün siqnal yoxdur." if up else
                       f"🔴 SELL: M15 şamı {y:.2f} altında bağlansa.\n❌ Əvvəlcə {x:.2f} üstündə bağlansa, bu gün siqnal yoxdur.")
-              send(f"📍 XAUUSD bu günün zonaları\nYuxarı: {x:.2f}\nAşağı: {y:.2f}\nQiymət: {M.close.iloc[-1]:.2f}\n\n{plan}\nTrend: {'yuxarı' if up else 'aşağı'}\nSiqnal saatı Bakı 11:00-21:00.")
+              send(f"📍 XAUUSD bu günün zonaları\nYuxarı: {x:.2f}\nAşağı: {y:.2f}\nQiymət: {M.close.iloc[-1]:.2f}\n\n{plan}\nTəxmini SL: {(x if up else y) - (1 if up else -1) * 2 * A[-1]:.2f}\nTəxmini TP: {(x if up else y) + (1 if up else -1) * 6 * A[-1]:.2f}\nTrend: {'yuxarı' if up else 'aşağı'}\nSiqnal saatı Bakı 11:00-21:00.")
           def check(now, sent):
               M, A, f, hi, lo, D = analyse(fetch(), now)
               if not len(f): return "siqnal yoxdur"
