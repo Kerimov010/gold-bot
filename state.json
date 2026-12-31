@@ -977,7 +977,7 @@
     "H1": "SELL",
     "H4": "SELL"
    },
-   "last_ts": "2026-12-31 04:15:00",
+   "last_ts": "2026-12-31 04:20:00",
    "hist": [
     [
      "ACTIVE",
@@ -1002,16 +1002,16 @@
    "side": "BUY",
    "level": 3571.94,
    "entry": 3571.94,
-   "entry_px": null,
+   "entry_px": 3573.45828,
    "sl": 3566.12,
    "tp1": 3583.29,
    "tp2": 3593.87,
    "R": 5.82,
    "rr1": 1.95,
    "rr2": 3.77,
-   "status": "WAITING",
+   "status": "ACTIVE",
    "created": "2026-12-31 04:05:29.393525",
-   "act_ts": null,
+   "act_ts": "2026-12-31 04:25:00",
    "closed": false,
    "touched": true,
    "counter": false,
@@ -1022,19 +1022,27 @@
     "H1": "SELL",
     "H4": "SELL"
    },
-   "last_ts": "2026-12-31 04:15:00",
+   "last_ts": "2026-12-31 04:20:00",
    "hist": [
     [
      "WAITING",
      "2026-12-31 04:05:29.393525"
+    ],
+    [
+     "ACTIVE",
+     "2026-12-31 04:25:34.135171"
     ]
    ],
    "ann": {
-    "status:WAITING": true
+    "status:WAITING": true,
+    "status:ACTIVE": true
    },
    "price0": 3577.8817,
    "c_ts": "2026-12-31 04:05:00",
-   "lvl_missing": 0
+   "lvl_missing": 0,
+   "risk_act": 7.34,
+   "rr1_act": 1.34,
+   "rr2_act": 2.78
   }
  ],
  "outbox": [],
@@ -1103,7 +1111,8 @@
   "S0028:CANCELLED",
   "rescan:S0028",
   "S0029:ACTIVE",
-  "S0030:WAITING"
+  "S0030:WAITING",
+  "S0030:ACTIVE"
  ],
  "cool": [
   {
@@ -1140,7 +1149,7 @@
  "fail_streak": 0,
  "pause_until": "2026-12-27 06:20:37.938186",
  "created": "2026-12-27 04:20:37.938162+00:00",
- "saved_at": "2026-12-31 04:20:33.960363+00:00",
+ "saved_at": "2026-12-31 04:25:34.843261+00:00",
  "brk_dir": {
   "cur": "BUY",
   "cand": null,
