@@ -1,0 +1,17 @@
+{
+  "status": "REJECTED",
+  "variant": {
+    "setup": "sweep",
+    "filter": "H1",
+    "rr": 3.0
+  },
+  "oos": {
+    "trades": 135,
+    "win_rate": 37.037,
+    "pf": 0.6072,
+    "net_r": -34.1675,
+    "avg_r": -0.2531,
+    "max_dd_r": 43.0912
+  },
+  "source": "dukascopy"
+}
