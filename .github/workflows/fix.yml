@@ -1,0 +1,21 @@
+name: fix-names
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for f in *' '*; do
+            [ -e "$f" ] || continue
+            n=$(echo "$f" | sed -E 's/ +$//; s/ *[0-9]*(\.[A-Za-z]+)$/\1/')
+            [ "$n" != "$f" ] && git mv -f "$f" "$n"
+          done
+          ls
+          git config user.name "fix"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "fix names" || exit 0
+          git push
