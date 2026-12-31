@@ -3,53 +3,6 @@
  "seq": 30,
  "signals": [
   {
-   "id": "S0009",
-   "type": "LEVEL",
-   "side": "BUY",
-   "level": 3614.5,
-   "entry": 3614.5,
-   "entry_px": null,
-   "sl": 3609.5,
-   "tp1": 3620.41,
-   "tp2": 3627.81,
-   "R": 5.0,
-   "rr1": 1.18,
-   "rr2": 2.66,
-   "status": "CANCELLED",
-   "created": "2026-12-29 04:10:34.884640",
-   "act_ts": null,
-   "closed": false,
-   "touched": true,
-   "counter": false,
-   "h4_warn": true,
-   "strength": 13,
-   "trend": {
-    "M15": "BUY",
-    "H1": "SELL",
-    "H4": "SELL"
-   },
-   "last_ts": "2026-12-29 04:25:00",
-   "hist": [
-    [
-     "WAITING",
-     "2026-12-29 04:10:34.884640"
-    ],
-    [
-     "CANCELLED",
-     "2026-12-29 04:30:39.802752"
-    ]
-   ],
-   "ann": {
-    "status:WAITING": true,
-    "status:CANCELLED": true
-   },
-   "price0": 3615.50772,
-   "c_ts": "2026-12-29 04:10:00",
-   "lvl_missing": 0,
-   "cancel_reason": "SL səviyyəsinə çatdı, giriş təsdiqlənməmişdi",
-   "end_ts": "2026-12-29 04:30:39.802752"
-  },
-  {
    "id": "S0010",
    "type": "LEVEL",
    "side": "BUY",
@@ -977,7 +930,7 @@
     "H1": "SELL",
     "H4": "SELL"
    },
-   "last_ts": "2026-12-31 04:20:00",
+   "last_ts": "2026-12-31 04:25:00",
    "hist": [
     [
      "ACTIVE",
@@ -1022,7 +975,7 @@
     "H1": "SELL",
     "H4": "SELL"
    },
-   "last_ts": "2026-12-31 04:20:00",
+   "last_ts": "2026-12-31 04:25:00",
    "hist": [
     [
      "WAITING",
@@ -1145,11 +1098,11 @@
   "cand": null,
   "n": 0
  },
- "brk_last": "2026-12-31 04:00:00",
+ "brk_last": "2026-12-31 04:15:00",
  "fail_streak": 0,
  "pause_until": "2026-12-27 06:20:37.938186",
  "created": "2026-12-27 04:20:37.938162+00:00",
- "saved_at": "2026-12-31 04:25:34.843261+00:00",
+ "saved_at": "2026-12-31 04:30:43.552006+00:00",
  "brk_dir": {
   "cur": "BUY",
   "cand": null,
