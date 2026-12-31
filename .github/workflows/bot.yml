@@ -45,36 +45,19 @@ jobs:
       - if: env.MODE != 'backtest'
         run: python bot.py "$MODE"
       - if: env.MODE == 'backtest'
-        uses: actions/setup-node@v4
+        uses: actions/cache/restore@v4
         with:
-          node-version: "20"
+          path: cache
+          key: duka-${{ github.run_id }}
+          restore-keys: duka-
       - name: Real XAUUSD M5 (Dukascopy bid + ask)
         if: env.MODE == 'backtest' && hashFiles('data/broker_m5.csv') == ''
-        run: |
-          END=$(date -u +%F)
-          if [[ "$END" > "2027-01-01" ]]; then END=2027-01-01; fi
-          mkdir -p data/duka
-          for SIDE in bid ask; do
-            M=2022-12-01
-            while [[ "$M" < "$END" ]]; do
-              N=$(date -u -d "$M +1 month" +%F)
-              if [[ "$N" > "$END" ]]; then N=$END; fi
-              OK=0
-              for TRY in 1 2 3 4; do
-                if npx --yes dukascopy-node@1.45.0 -i xauusd -from $M -to $N -t m5 -p $SIDE -f csv -dir parts/$SIDE --cache -bs 5 -bp 1500 -r 5 -rp 3000; then OK=1; break; fi
-                echo "Təkrar cəhd $TRY: $SIDE $M"; sleep $((TRY * 30))
-              done
-              if [ $OK = 0 ]; then
-                DEBUG='dukascopy-node:*' npx --yes dukascopy-node@1.45.0 -i xauusd -from $M -to $N -t m5 -p $SIDE -f csv -dir parts/$SIDE || true
-                echo "Yüklənmədi: $SIDE $M"; exit 1
-              fi
-              M=$N
-            done
-            OUT=data/duka/xauusd-m5-$SIDE-all.csv
-            echo "timestamp,open,high,low,close" > $OUT
-            for F in parts/$SIDE/*.csv; do tail -n +2 "$F" | sed -e '$a\'; done >> $OUT
-            wc -l $OUT
-          done
+        run: python duka.py
+      - if: always() && env.MODE == 'backtest'
+        uses: actions/cache/save@v4
+        with:
+          path: cache
+          key: duka-${{ github.run_id }}-${{ github.run_attempt }}
       - if: env.MODE == 'backtest'
         uses: actions/upload-artifact@v4
         with:
